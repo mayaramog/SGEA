@@ -1,6 +1,6 @@
 # Trabalho prático - Sistema de Gerenciamento de Eventos
 
-Trabalho referente a materia de "Laboratório de programação WEB".
+Trabalho referente a materia de "Laboratório de programação para WEB".
 
 ````
 Integrantes:
