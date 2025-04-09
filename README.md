@@ -2,6 +2,16 @@
 
 Trabalho referente a materia de "Laboratório de programação WEB".
 
+````
+Integrantes:
+  Gustavo Cortez de Paula
+  Mayara Marques de Oliveira Gonçalves
+  Ray Santiago Del Negro
+
+Professor:
+  Humberto Lidio Antonelli
+````
+
 O objetivo do trabalho é desenvolver o Sistema de Gerenciamento de Eventos Acadêmicos
 (SGEA), uma aplicação backend que permita organizar e gerenciar eventos acadêmicos de forma
 eficiente. O sistema deve possibilitar que organizadores criem eventos com palestras e minicursos,
@@ -13,16 +23,6 @@ fundamentais de desenvolvimento web, como modelagem de banco de dados relacional
 implementação de APIs RESTful com NestJS e boas práticas de organização de código, enquanto
 constroem uma solução prática para um cenário realista.
 
-
-````
-Integrantes:
-  Gustavo Cortez de Paula
-  Mayara Marques de Oliveira Gonçalves
-  Ray Santiago Del Negro
-
-Professor:
-  Humberto Lidio Antonelli
-````
 
 ## Descrição geral
 Imagine um grande evento acadêmico, como uma Semana de Sistemas de Informação, onde
