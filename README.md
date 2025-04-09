@@ -1,6 +1,18 @@
 # Trabalho prático - Sistema de Gerenciamento de Eventos
 
-Trabalho referente a materia de "Laboratório de programação WEB", focado na construção do back-end do sistema SGEA.
+Trabalho referente a materia de "Laboratório de programação WEB".
+
+O objetivo do trabalho é desenvolver o Sistema de Gerenciamento de Eventos Acadêmicos
+(SGEA), uma aplicação backend que permita organizar e gerenciar eventos acadêmicos de forma
+eficiente. O sistema deve possibilitar que organizadores criem eventos com palestras e minicursos,
+gerenciem sessões e inscrições, controlem capacidades máximas e emitam certificados digitais para
+participantes e palestrantes.
+
+Por meio deste trabalho, os estudantes terão a oportunidade de aplicar conceitos
+fundamentais de desenvolvimento web, como modelagem de banco de dados relacional,
+implementação de APIs RESTful com NestJS e boas práticas de organização de código, enquanto
+constroem uma solução prática para um cenário realista.
+
 
 ````
 Integrantes:
@@ -28,3 +40,4 @@ selecionar os minicursos desejados, respeitando a capacidade máxima de cada ses
 O SGEA deve ser simples de usar, mas poderoso o suficiente para lidar com eventos
 complexos. Ele será desenvolvido em NestJS, utilizando um banco de dados relacional (PostgreSQL)
 para armazenar informações sobre usuários, eventos e sessões.
+
