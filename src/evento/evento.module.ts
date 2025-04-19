@@ -6,6 +6,7 @@ import { Palestra } from '../sessao/filhos/palestra.entity';
 import { Minicurso } from '../sessao/filhos/minicurso.entity';
 import { EventoService } from './evento.service';
 import { EventoController } from './evento.controller';
+import { SessaoModule } from '../sessao/sessao.module';
 
 @Module({
     imports: [
@@ -15,6 +16,7 @@ import { EventoController } from './evento.controller';
         Palestra,
         Minicurso,
         ]),
+        SessaoModule,
     ],
     providers: [EventoService],
     controllers: [EventoController],

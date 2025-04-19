@@ -1,17 +1,36 @@
-import { Controller, Get, Post, Body, Param, Patch, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe } from '@nestjs/common';
 import { EventoService } from './evento.service';
 import { CreateEventoDto } from './dto/create-evento.dto';
 import { UpdateEventoDto } from './dto/update-evento.dto';
 import { Evento } from './evento.entity';
-import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
+import { SessaoService } from '../sessao/sessao.service';
+import { Sessao } from '../sessao/sessao.entity';
 
 @ApiTags('eventos')
 @Controller('eventos')
 export class EventoController {
-  constructor(private readonly eventoService: EventoService) {}
+  constructor(
+    private readonly eventoService: EventoService,
+    private readonly sessaoService: SessaoService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Criar evento' })
+  @ApiConsumes('application/x-www-form-urlencoded')
+  @ApiBody({
+    schema: { 
+      type: 'object',
+      properties: {
+        nome: { type: 'string', example: 'Evento de Tecnologia' },
+        descricao: { type: 'string', example: 'Um evento sobre tecnologia.' },
+        data: { type: 'string', format: 'date-time', example: '2023-05-01T10:00:00Z' },
+        local: { type: 'string', example: 'São Paulo, SP' },
+        capacidadeMaxima: { type: 'number', example: 100 },
+      },
+      required: ['nome', 'descricao' , 'data', 'capacidadeMaxima'],
+    }
+  })
   @ApiCreatedResponse({ type: Evento })
   create(@Body() dto: CreateEventoDto): Promise<Evento> {
     return this.eventoService.create(dto);
@@ -29,6 +48,15 @@ export class EventoController {
   @ApiOkResponse({ type: Evento })
   findOne(@Param('id') id: string): Promise<Evento> {
     return this.eventoService.findOne(+id);
+  }
+
+  @Get(':id/sessoes')
+  @ApiOperation({ summary: 'Listar todas as sessões de um evento' })
+  @ApiOkResponse({ type: [Sessao] })
+  findSessions(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<Sessao[]> {
+    return this.sessaoService.findByEvento(id);
   }
 
   @Patch(':id')
