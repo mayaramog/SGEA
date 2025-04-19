@@ -9,6 +9,7 @@ import {
 import { Inscricao } from '../inscricao/inscricao.entity';
 import { Certificado } from '../certificado/certificado.entity';
 import { UserRole } from './usuarios.enum';
+import { Evento } from '../evento/evento.entity';
 
 @Entity()
 @TableInheritance({
@@ -37,11 +38,10 @@ export abstract class Usuario {
     @OneToMany(() => Certificado, c => c.usuario)
     certificados: Certificado[];
 
-    @ApiProperty({
-        description: 'Discriminador do subtipo de usuário',
-        enum: UserRole,
-        example: 'participante',
-    })
+    @ApiProperty({ description: 'Discriminador do subtipo de usuário', enum: UserRole, example: 'participante'})
     @Column({ name: 'type' })
     type: UserRole;
+
+    @OneToMany(() => Evento, e => e.organizador)
+    eventos: Evento[];
 }
