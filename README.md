@@ -23,7 +23,6 @@ fundamentais de desenvolvimento web, como modelagem de banco de dados relacional
 implementação de APIs RESTful com NestJS e boas práticas de organização de código, enquanto
 constroem uma solução prática para um cenário realista.
 
-
 ## Descrição geral
 Imagine um grande evento acadêmico, como uma Semana de Sistemas de Informação, onde
 estudantes, professores e profissionais se reúnem para compartilhar conhecimento e experiências.
@@ -40,4 +39,47 @@ selecionar os minicursos desejados, respeitando a capacidade máxima de cada ses
 O SGEA deve ser simples de usar, mas poderoso o suficiente para lidar com eventos
 complexos. Ele será desenvolvido em NestJS, utilizando um banco de dados relacional (PostgreSQL)
 para armazenar informações sobre usuários, eventos e sessões.
+
+## Funcionalidades
+- Gerenciamento de usuários com papéis: Organizador, Palestrante e Participante
+- Criação e edição de eventos acadêmicos
+- Cadastro de sessões, incluindo palestras e minicursos
+- Inscrições automáticas em palestras ao se inscrever em um evento
+- Seleção de minicursos pelo participante, respeitando capacidade máxima de cada sessão
+- Emissão de certificados digitais para participantes e palestrantes ao final do evento
+
+## Tecnologias Utilizadas
+- NestJS para estrutura de aplicação backend
+- TypeScript como linguagem principal
+- PostgreSQL como banco de dados relacional
+- TypeORM para mapeamento objeto-relacional
+- Jest para testes unitários e de integração
+
+## Como Executar
+1. Clone este repositório:
+   ```bash
+   git clone https://github.com/mayaramog/SGEA.git
+   ```
+2. Instale as dependências:
+   ```bash
+   npm install
+   ```
+3. Configure a conexão com o banco de dados no arquivo `.env` com suas credenciais do PostgreSQL.
+4. Execute as migrações e popule o banco de dados:
+   ```bash
+   npm run typeorm migration:run
+   ```
+5. Inicie a aplicação em modo de desenvolvimento:
+   ```bash
+   npm run start:dev
+   ```
+6. Acesse a API em `http://localhost:3000` e utilize o Swagger disponível em `/api` para explorar os endpoints.
+
+## Requisitos Funcionais
+Detalhamento dos principais requisitos conforme especificação:
+1. O sistema deve permitir o cadastro de eventos com título, descrição e datas.
+2. Cada evento pode ter várias sessões do tipo palestra ou minicurso.
+3. Participantes devem se inscrever no evento e automaticamente em todas as palestras.
+4. Participantes podem escolher minicursos até o limite de vagas disponíveis.
+5. Organizadores podem gerar certificados digitais em PDF para usuários que concluíram as atividades do evento.
 
