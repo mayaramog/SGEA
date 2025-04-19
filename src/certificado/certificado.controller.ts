@@ -3,7 +3,7 @@ import { CertificadoService } from './certificado.service';
 import { CreateCertificadoDto } from './dto/create-certificado.dto';
 import { UpdateCertificadoDto } from './dto/update-certificado.dto';
 import { Certificado } from './certificado.entity';
-import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
 
 @ApiTags('certificados')
 @Controller('certificados')
@@ -12,7 +12,20 @@ export class CertificadoController {
 
     @Post()
     @ApiOperation({ summary: 'Criar um certificado' })
+    @ApiConsumes('application/x-www-form-urlencoded')
     @ApiCreatedResponse({ type: Certificado })
+    @ApiBody({
+        schema: {
+            type: 'object',
+            properties: {
+                usuarioId: { type: 'number', example: 1 },
+                eventoId: { type: 'number', example: 1 },
+                sessaoId: { type: 'number', example: 1 },
+                dataEmissao: { type: 'string', format: 'date-time', example: '2023-05-01T10:00:00Z' },
+            },
+            required: ['usuarioId', 'eventoId', 'sessaoId'],
+        }
+    })
     create(@Body() dto: CreateCertificadoDto): Promise<Certificado> {
         return this.service.create(dto);
     }
