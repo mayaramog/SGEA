@@ -73,7 +73,7 @@ para armazenar informações sobre usuários, eventos e sessões.
    ```bash
    npm run start:dev
    ```
-6. Acesse a API em `http://localhost:3000` e utilize o Swagger disponível em `/api` para explorar os endpoints.
+6. Acesse a API em `http://localhost:3000` e utilize o Swagger disponível em `/docs` para explorar os endpoints.
 
 ## Requisitos Funcionais
 Detalhamento dos principais requisitos conforme especificação:
