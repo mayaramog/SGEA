@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Sessao } from './sessao.entity';
 import { Palestra } from './filhos/palestra.entity';
 import { Minicurso } from './filhos/minicurso.entity';
+import { Evento } from '../evento/evento.entity';
 
 @Injectable()
 export class SessaoService {
@@ -14,6 +15,8 @@ export class SessaoService {
     private readonly palestraRepo: Repository<Palestra>,
     @InjectRepository(Minicurso)
     private readonly minicursoRepo: Repository<Minicurso>,
+    @InjectRepository(Evento)                        
+    private readonly eventoRepo: Repository<Evento>,
   ) {}
 
   async findAll(): Promise<Sessao[]> {
@@ -26,20 +29,28 @@ export class SessaoService {
     return sessao;
   }
 
-  async create(data: any): Promise<Sessao> {
-    let entity: Sessao;
-    if (data.type === 'palestra') {
-      entity = this.palestraRepo.create(data as Palestra);
-    } else if (data.type === 'minicurso') {
-      entity = this.minicursoRepo.create(data as Palestra);
-    } else {
-      throw new NotFoundException(`Tipo inválido: ${data.type}`);
-    }
-    return this.sessaoRepo.save(entity);
+  async findByEvento(eventoId: number): Promise<Sessao[]> {
+    return this.sessaoRepo.find({
+      where: { evento: { id: eventoId } },
+      relations: ['evento'],
+    });
   }
 
-  async update(id: number, data: Partial<Sessao>): Promise<Sessao> {
+  async create(data: Partial<Sessao> & { eventoId: number }): Promise<Sessao> {
+    const { eventoId, tipo, ...rest } = data;
+    const evento = await this.eventoRepo.findOne({ where: { id: eventoId } });
+    if (!evento) throw new NotFoundException(`Evento #${eventoId} não encontrado`);
+    const sessao = this.sessaoRepo.create({ ...rest, tipo, evento });
+    return this.sessaoRepo.save(sessao);
+  }
+
+  async update(id: number, data: Partial<Sessao> & { eventoId?: number }): Promise<Sessao> {
     const sessao = await this.findOne(id);
+    if (data.eventoId) {
+      const evento = await this.eventoRepo.findOne({ where: { id: data.eventoId } });
+      if (!evento) throw new NotFoundException(`Evento #${data.eventoId} não encontrado`);
+      sessao.evento = evento;
+    }
     Object.assign(sessao, data);
     return this.sessaoRepo.save(sessao);
   }

@@ -6,6 +6,7 @@ import { Sessao } from './sessao.entity';
 import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { Minicurso } from './filhos/minicurso.entity';
 import { Palestra } from './filhos/palestra.entity';
+import { SessaoTipo } from './sessao.enum';
 
 @ApiTags('sessoes')
 @Controller('sessoes')
@@ -35,15 +36,17 @@ export class SessaoController {
       properties: {
         titulo: { type: 'string', example: 'Introdução ao TS' },
         descricao: { type: 'string', example: 'Breve overview do TypeScript.' },
+        duracao : { type: 'number', example: 120 },
         dataHora: { type: 'string', format: 'date-time', example: '2023-05-10T09:00:00Z' },
         capacidadeMaxima: { type: 'number', example: 30 },
+        eventoId: { type: 'number', example: 1 },
       },
-      required: ['titulo', 'dataHora', 'capacidadeMaxima'],
+      required: ['titulo', 'dataHora', 'capacidadeMaxima', 'eventoId'],
     }
   })
   @ApiCreatedResponse({ type: Minicurso })
-  createMinicurso(@Body() dto: Partial<Minicurso>): Promise<Minicurso> {
-    return this.createSessao(dto, 'minicurso');
+  createMinicurso(@Body() dto: Partial<Minicurso> & { eventoId: number }): Promise<Minicurso> {
+    return this.createSessao(dto, SessaoTipo.Minicurso);
   }
 
   @Post('palestra')
@@ -55,18 +58,23 @@ export class SessaoController {
       properties: {
         titulo: { type: 'string', example: 'Patterns em Node' },
         descricao: { type: 'string', example: 'Design patterns aplicados em backend.' },
+        duracao : { type: 'number', example: 120 },
         dataHora: { type: 'string', format: 'date-time', example: '2023-05-10T11:00:00Z' },
+        eventoId: { type: 'number', example: 1 },
       },
-      required: ['titulo', 'dataHora'],
+      required: ['titulo', 'dataHora', 'eventoId'],
     }
   })
   @ApiCreatedResponse({ type: Palestra })
-  createPalestra(@Body() dto: Partial<Palestra>): Promise<Palestra> {
-    return this.createSessao(dto, 'palestra');
+  createPalestra(@Body() dto: Partial<Palestra> & { eventoId: number }): Promise<Palestra> {
+    return this.createSessao(dto, SessaoTipo.Palestra);
   }
 
-  private createSessao<T>(dto: Partial<T>, tipo: string): Promise<T> {
-    return this.sessaoService.create({ ...dto, tipo: tipo }) as Promise<T>;
+  private createSessao<T extends Sessao & { eventoId: number }>(dto: Partial<T>, tipo: SessaoTipo): Promise<T> {
+    if (!dto.eventoId) {
+      throw new Error('eventoId is required');
+    }
+    return this.sessaoService.create({ ...dto, tipo: tipo, eventoId: dto.eventoId }) as Promise<T>;
   }
 
   @Put(':id')
