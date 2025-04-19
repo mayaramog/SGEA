@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe } from 
 import { InscricaoService } from './inscricao.service';
 import { CreateInscricaoDto } from './dto/create-inscricao.dto';
 import { UpdateInscricaoDto } from './dto/update-inscricao.dto';
-import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { Inscricao } from './inscricao.entity';
 
 @ApiTags('inscricoes')
@@ -12,6 +12,18 @@ export class InscricaoController {
 
     @Post()
     @ApiOperation({ summary: 'Criar inscrição' })
+    @ApiConsumes('application/x-www-form-urlencoded')
+    @ApiBody({
+        schema: {
+            type: 'object',
+            properties: {
+                usuarioId: { type: 'number', example: 1 },
+                eventoId: { type: 'number', example: 1 },
+                sessaoId: { type: 'number', example: 1 },
+            },
+            required: ['usuarioId', 'eventoId', 'sessaoId'],
+        }
+    })
     @ApiCreatedResponse({ type: Inscricao })
     create(@Body() dto: CreateInscricaoDto) {
         return this.inscricaoService.create(dto);

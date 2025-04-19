@@ -27,8 +27,8 @@ export class InscricaoService {
         const nova = this.inscricaoRepo.create({
         usuario,
         evento,
-        dataInscricao: dto.dataInscricao ?? new Date(),
-        status: dto.status ?? 'PENDENTE',
+        dataInscricao: new Date(),
+        status: 'PENDENTE',
         });
         return this.inscricaoRepo.save(nova);
     }
