@@ -13,9 +13,9 @@ export default new DataSource({
     username: configService.get('DB_USERNAME'),
     password: configService.get('DB_PASSWORD'),
     database: configService.get('DB_DATABASE'),
-    entities: [__dirname + '../src/entidades/*.entity{.ts,.js}'],
-    synchronize: configService.get('nodenv') === 'development',
-    logging: configService.get('nodenv') === 'development',
+    entities: [__dirname + '/../src/entidades/**/*.entity{.ts,.js}'],
+    synchronize: configService.get('NODE_ENV') === 'development',
+    logging: configService.get('NODE_ENV') === 'development',
     migrations: [__dirname + '/migrations/*{.ts,.js}'],
     migrationsTableName: 'migrations',
 });
