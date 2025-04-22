@@ -1,9 +1,12 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
 async function bootstrap() {
    const app = await NestFactory.create(AppModule);
+
+   const configService = app.get(ConfigService);
 
    const config = new DocumentBuilder()
       .setTitle('SGEA API')
@@ -13,6 +16,8 @@ async function bootstrap() {
    const document = SwaggerModule.createDocument(app, config);
    SwaggerModule.setup('docs', app, document);
 
-   await app.listen(process.env.PORT ?? 3000);
+   const port = configService.get<number>('PORT') ?? 3000;
+   await app.listen(port);
 }
 bootstrap();
+
