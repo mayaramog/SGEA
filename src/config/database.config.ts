@@ -7,7 +7,7 @@ export default registerAs('database', () => ({
     username: process.env.DB_USERNAME || 'postgres',
     password: process.env.DB_PASSWORD || '1234',
     database: process.env.DB_DATABASE || 'sgea',
-    entities: [__dirname + '/entidades/*.entity{.ts,.js}'],
+    entities: [__dirname + '/../**/*.entity{.ts,.js}'],
     synchronize: process.env.NODE_ENV === 'development',
     logging: process.env.NODE_ENV === 'development',
     migrations: [__dirname + '../../db/.migrations/*{.ts,.js}'],
