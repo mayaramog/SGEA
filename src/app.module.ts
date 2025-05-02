@@ -1,6 +1,4 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppConfig, DatabaseConfig } from './config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -16,13 +14,18 @@ import { CertificadoModule } from './entidades/certificado/certificado.module';
       isGlobal: true,
       cache: true,
       load: [AppConfig, DatabaseConfig],
+      envFilePath: '.env'
     }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        ...configService.get('database'),
-      }),
-      inject: [ConfigService],
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      host: process.env.DB_HOST,
+      port: Number(process.env.DB_PORT),
+      username: process.env.DB_USERNAME,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_DATABASE,
+      entities: [__dirname + '/**/*.entity{.ts,.js}'],
+      migrations: [__dirname + '/../db/migrations/*{.ts,.js}'],
+      migrationsRun: true
     }),
     UsuarioModule,
     EventoModule,
@@ -30,7 +33,7 @@ import { CertificadoModule } from './entidades/certificado/certificado.module';
     InscricaoModule,
     CertificadoModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [],
+  providers: [],
 })
 export class AppModule {}
