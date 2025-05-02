@@ -20,7 +20,6 @@ import {ConfigModule} from '@nestjs/config'
       password: process.env.DB_PASSWORD || '1234',
       database: process.env.DB_DATABASE || 'sgea',
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
-      synchronize: true,
     }),
     UsuarioModule,
     EventoModule,
