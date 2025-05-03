@@ -5,8 +5,8 @@ import { UpdateCertificadoDto } from './dto/update-certificado.dto';
 import { Certificado } from './certificado.entity';
 import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
 
-@ApiTags('certificados')
-@Controller('certificados')
+@ApiTags('certificates')
+@Controller('certificates')
 export class CertificadoController {
     constructor(private readonly service: CertificadoService) {}
 

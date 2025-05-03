@@ -13,6 +13,8 @@ export class INITBD1745259032023 implements MigrationInterface {
             "capacidadeMaxima" integer,
             "type" character varying NOT NULL,
             "eventoId" integer,
+            "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
+            "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
             CONSTRAINT "PK_6ad1833c3da79f1ea71a741a181" PRIMARY KEY ("id")
         )`);
         await queryRunner.query(`CREATE INDEX "IDX_bf07d24ef1761f33dc31c10034" ON "sessao" ("type")`);
@@ -25,6 +27,8 @@ export class INITBD1745259032023 implements MigrationInterface {
             "dataEmissao" TIMESTAMP NOT NULL,
             "usuarioId" integer,
             "eventoId" integer,
+            "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
+            "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
             CONSTRAINT "UQ_3c8c5b847dc11f0af37cf0b3466" UNIQUE ("codigoValidacao"),
             CONSTRAINT "PK_aec6eed25d55c559a0f36fdad4b" PRIMARY KEY ("id")
         )`);
@@ -38,10 +42,11 @@ export class INITBD1745259032023 implements MigrationInterface {
             "link" character varying,
             "capacidadeMaxima" integer NOT NULL,
             "organizadorId" integer,
+            "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
+            "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
             CONSTRAINT "PK_ceb2e9607555230aee6aff546b0" PRIMARY KEY ("id")
         )`);
 
-        // Verifica se o ENUM já existe antes de criar
         await queryRunner.query(`
             DO $$
             BEGIN
@@ -58,6 +63,8 @@ export class INITBD1745259032023 implements MigrationInterface {
             "status" "inscricao_status_enum" NOT NULL,
             "usuarioId" integer,
             "eventoId" integer,
+            "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
+            "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
             CONSTRAINT "PK_c28e1e6a95a31f051e60b499382" PRIMARY KEY ("id")
         )`);
 
@@ -69,6 +76,8 @@ export class INITBD1745259032023 implements MigrationInterface {
             "dataInscricao" TIMESTAMP,
             "curriculoLattes" character varying,
             "nivelAcesso" character varying,
+            "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
+            "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
             CONSTRAINT "UQ_2863682842e688ca198eb25c124" UNIQUE ("email"),
             CONSTRAINT "PK_a56c58e5cabaa04fb2c98d2d7e2" PRIMARY KEY ("id")
         )`);
@@ -98,7 +107,6 @@ export class INITBD1745259032023 implements MigrationInterface {
         await queryRunner.query(`DROP INDEX "public"."IDX_bf07d24ef1761f33dc31c10034"`);
         await queryRunner.query(`DROP TABLE "sessao"`);
 
-        // Remove o tipo ENUM somente se ele ainda existir
         await queryRunner.query(`
             DO $$
             BEGIN

@@ -3,11 +3,10 @@ import { Usuario } from '../usuario/usuario.entity';
 import { Evento } from '../evento/evento.entity';
 import { InscricaoTipo } from './inscricao.enum';
 import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
+import { BaseEntity } from '../entidade-base/base.entity';
 
 @Entity()
-export class Inscricao {
-    @PrimaryGeneratedColumn()
-    id: number;
+export class Inscricao extends BaseEntity {
 
     @ApiProperty({ description: 'Data da inscrição', example: '2023-10-01T12:00:00Z' })
     @Column({ type: 'timestamp' })

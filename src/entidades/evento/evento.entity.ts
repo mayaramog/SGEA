@@ -4,11 +4,10 @@ import { Inscricao } from '../inscricao/inscricao.entity';
 import { Certificado } from '../certificado/certificado.entity';
 import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
 import { Usuario } from '../usuario/usuario.entity';
+import { BaseEntity } from '../entidade-base/base.entity';
 
 @Entity()
-export class Evento {
-  @PrimaryGeneratedColumn()
-  id: number;
+export class Evento extends BaseEntity {
 
   @ApiProperty({ description: 'Nome do evento', example: 'Conferência de Tecnologia' })
   @Column()

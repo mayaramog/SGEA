@@ -7,8 +7,8 @@ import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentR
 import { SessaoService } from '../sessao/sessao.service';
 import { Sessao } from '../sessao/sessao.entity';
 
-@ApiTags('eventos')
-@Controller('eventos')
+@ApiTags('events')
+@Controller('events')
 export class EventoController {
   constructor(
     private readonly eventoService: EventoService,
@@ -50,7 +50,7 @@ export class EventoController {
     return this.eventoService.findOne(+id);
   }
 
-  @Get(':id/sessoes')
+  @Get(':id/sessions')
   @ApiOperation({ summary: 'Listar todas as sessões de um evento' })
   @ApiOkResponse({ type: [Sessao] })
   findSessions(

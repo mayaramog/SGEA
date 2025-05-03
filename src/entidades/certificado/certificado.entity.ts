@@ -2,11 +2,10 @@ import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from 'typeorm';
 import { Usuario } from '../usuario/usuario.entity';
 import { Evento } from '../evento/evento.entity';
 import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
+import { BaseEntity } from '../entidade-base/base.entity';
 
 @Entity()
-export class Certificado {
-    @PrimaryGeneratedColumn()
-    id: number;
+export class Certificado extends BaseEntity{
 
     @Column({ type: 'uuid', unique: true, generated: 'uuid' })
     codigoValidacao: string;

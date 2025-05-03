@@ -10,17 +10,14 @@ import { Inscricao } from '../inscricao/inscricao.entity';
 import { Certificado } from '../certificado/certificado.entity';
 import { UserRole } from './usuarios.enum';
 import { Evento } from '../evento/evento.entity';
+import { BaseEntity } from '../entidade-base/base.entity';
 
 @Entity()
 @TableInheritance({
     pattern: 'STI',
     column: { name: 'type', type: 'varchar' }
 })
-export abstract class Usuario {
-
-    @ApiProperty({ description: 'Identificador único do usuário', example: 1 })
-    @PrimaryGeneratedColumn()
-    id: number;
+export abstract class Usuario extends BaseEntity {
 
     @ApiProperty({ description: 'Nome completo do usuário', example: 'Gustavo Cortez' })
     @Column()
