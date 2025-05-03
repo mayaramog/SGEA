@@ -5,8 +5,8 @@ import { UpdateInscricaoDto } from './dto/update-inscricao.dto';
 import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { Inscricao } from './inscricao.entity';
 
-@ApiTags('inscricoes')
-@Controller('inscricoes')
+@ApiTags('enrollments')
+@Controller('enrollments')
 export class InscricaoController {
     constructor(private readonly inscricaoService: InscricaoService) {}
 

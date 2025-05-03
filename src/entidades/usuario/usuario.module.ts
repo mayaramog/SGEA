@@ -6,6 +6,12 @@ import { Participante } from './filhos/participante.entity';
 import { Palestrante } from './filhos/palestrante.entity';
 import { UsuarioService } from './usuario.service';
 import { UsuarioController } from './usuario.controller';
+import { ParticipanteService } from './filhos/participante.service';
+import { PalestranteService } from './filhos/palestrante.service';
+import { OrganizadorService } from './filhos/organizador.service';
+import { ParticipanteController } from './filhos/participante.controller';
+import { PalestranteController } from './filhos/palestrante.controller';
+import { OrganizadorController } from './filhos/organizador.controller';
 
 @Module({
   imports: [
@@ -16,8 +22,8 @@ import { UsuarioController } from './usuario.controller';
       Palestrante,
     ]),
   ],
-  providers: [UsuarioService],
-  controllers: [UsuarioController],
+  providers: [UsuarioService, ParticipanteService, PalestranteService, OrganizadorService],
+  controllers: [UsuarioController, ParticipanteController, PalestranteController, OrganizadorController],
   exports: [UsuarioService],
 })
 export class UsuarioModule {}

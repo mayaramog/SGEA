@@ -8,8 +8,8 @@ import { Minicurso } from './filhos/minicurso.entity';
 import { Palestra } from './filhos/palestra.entity';
 import { SessaoTipo } from './sessao.enum';
 
-@ApiTags('sessoes')
-@Controller('sessoes')
+@ApiTags('sessions')
+@Controller('sessions')
 export class SessaoController {
   constructor(private readonly sessaoService: SessaoService) {}
 
