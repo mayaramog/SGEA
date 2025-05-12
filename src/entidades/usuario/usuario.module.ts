@@ -1,17 +1,17 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Usuario } from './usuario.entity';
-import { Organizador } from './filhos/organizador.entity';
-import { Participante } from './filhos/participante.entity';
-import { Palestrante } from './filhos/palestrante.entity';
+import { Organizador } from './organizador/organizador.entity';
+import { Participante } from './participante/participante.entity';
+import { Palestrante } from './palestrante/palestrante.entity';
 import { UsuarioService } from './usuario.service';
 import { UsuarioController } from './usuario.controller';
-import { ParticipanteService } from './filhos/participante.service';
-import { PalestranteService } from './filhos/palestrante.service';
-import { OrganizadorService } from './filhos/organizador.service';
-import { ParticipanteController } from './filhos/participante.controller';
-import { PalestranteController } from './filhos/palestrante.controller';
-import { OrganizadorController } from './filhos/organizador.controller';
+import { ParticipanteService } from './participante/participante.service';
+import { PalestranteService } from './palestrante/palestrante.service';
+import { OrganizadorService } from './organizador/organizador.service';
+import { ParticipanteController } from './participante/participante.controller';
+import { PalestranteController } from './palestrante/palestrante.controller';
+import { OrganizadorController } from './organizador/organizador.controller';
 
 @Module({
   imports: [

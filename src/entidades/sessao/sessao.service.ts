@@ -2,8 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Sessao } from './sessao.entity';
-import { Palestra } from './filhos/palestra.entity';
-import { Minicurso } from './filhos/minicurso.entity';
+import { Palestra } from './palestra/palestra.entity';
+import { Minicurso } from './minicurso/minicurso.entity';
 import { Evento } from '../evento/evento.entity';
 
 @Injectable()

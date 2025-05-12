@@ -15,9 +15,11 @@ async function bootstrap() {
       .build();
    const document = SwaggerModule.createDocument(app, config);
    SwaggerModule.setup('docs', app, document);
-
    const port = configService.get<number>('PORT') ?? 3000;
    await app.listen(port);
+   console.log(
+      `Documentação disponível em: http://localhost:${configService.get<number>('PORT') ?? 3000}/docs`,
+   );
 }
 bootstrap();
 
