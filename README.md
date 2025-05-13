@@ -65,15 +65,16 @@ para armazenar informações sobre usuários, eventos e sessões.
    npm install
    ```
 3. Configure a conexão com o banco de dados no arquivo `.env` com suas credenciais do PostgreSQL.
-4. Execute as migrações e popule o banco de dados:
-   ```bash
-   npm run typeorm migration:run
-   ```
-5. Inicie a aplicação em modo de desenvolvimento:
+   
+Exemplo de .env:
+
+![Image](https://github.com/user-attachments/assets/39525e6f-ee78-4f11-837d-649a7e00e512)
+
+4. Inicie a aplicação em modo de desenvolvimento:
    ```bash
    npm run start:dev
    ```
-6. Acesse a API em `http://localhost:3000` e utilize o Swagger disponível em `/docs` para explorar os endpoints.
+5. Acesse a API em `http://localhost:3000` e utilize o Swagger disponível em `/docs` para explorar os endpoints.
 
 ## Requisitos Funcionais
 Detalhamento dos principais requisitos conforme especificação:
