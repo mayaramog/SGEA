@@ -11,6 +11,28 @@ Integrantes:
 Professor:
   Humberto Lidio Antonelli
 ````
+## Como Executar
+1. Clone este repositório:
+   ```bash
+   git clone https://github.com/mayaramog/SGEA.git
+   ```
+2. Instale as dependências:
+   ```bash
+   npm install
+   ```
+3. Configure a conexão com o banco de dados no arquivo `.env` com suas credenciais do PostgreSQL.
+   
+Exemplo de .env:
+
+![Image](https://github.com/user-attachments/assets/39525e6f-ee78-4f11-837d-649a7e00e512)
+
+4. Inicie a aplicação em modo de desenvolvimento:
+   ```bash
+   npm run start:dev
+   ```
+5. Acesse a API em `http://localhost:3000` e utilize o Swagger disponível em `/docs` para explorar os endpoints.
+
+##
 
 O objetivo do trabalho é desenvolver o Sistema de Gerenciamento de Eventos Acadêmicos
 (SGEA), uma aplicação backend que permita organizar e gerenciar eventos acadêmicos de forma
@@ -55,26 +77,6 @@ para armazenar informações sobre usuários, eventos e sessões.
 - TypeORM para mapeamento objeto-relacional
 - Jest para testes unitários e de integração
 
-## Como Executar
-1. Clone este repositório:
-   ```bash
-   git clone https://github.com/mayaramog/SGEA.git
-   ```
-2. Instale as dependências:
-   ```bash
-   npm install
-   ```
-3. Configure a conexão com o banco de dados no arquivo `.env` com suas credenciais do PostgreSQL.
-   
-Exemplo de .env:
-
-![Image](https://github.com/user-attachments/assets/39525e6f-ee78-4f11-837d-649a7e00e512)
-
-4. Inicie a aplicação em modo de desenvolvimento:
-   ```bash
-   npm run start:dev
-   ```
-5. Acesse a API em `http://localhost:3000` e utilize o Swagger disponível em `/docs` para explorar os endpoints.
 
 ## Requisitos Funcionais
 Detalhamento dos principais requisitos conforme especificação:
