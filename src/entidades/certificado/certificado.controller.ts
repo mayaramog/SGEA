@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, Patch } from '@nestjs/common';
 import { CertificadoService } from './certificado.service';
 import { CreateCertificadoDto } from './dto/create-certificado.dto';
 import { UpdateCertificadoDto } from './dto/update-certificado.dto';
@@ -12,7 +12,7 @@ export class CertificadoController {
 
     @Post()
     @ApiOperation({ summary: 'Criar um certificado' })
-    @ApiConsumes('application/x-www-form-urlencoded')
+    @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
     @ApiCreatedResponse({ type: Certificado })
     @ApiBody({
         schema: {
@@ -44,7 +44,7 @@ export class CertificadoController {
         return this.service.findOne(+id);
     }
 
-    @Put(':id')
+    @Patch(':id') // A implementação do certificado não foi finalizada para a primeira entrega
     @ApiOperation({ summary: 'Atualizar certificado por ID' })
     @ApiOkResponse({ type: Certificado })
     update(

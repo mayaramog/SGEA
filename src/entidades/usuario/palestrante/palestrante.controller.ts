@@ -21,19 +21,19 @@ export class PalestranteController extends BaseUsuarioController<PalestranteServ
   }
 
   @Post()
-      @ApiOperation({ summary: 'Criar palestrante' })
-      @ApiConsumes('application/x-www-form-urlencoded')
-      @ApiBody({
-          schema: {
-              type: 'object',
-              properties: {
-                  nome: { type: 'string', example: 'João Pereira' },
-                  email: { type: 'string', format: 'email', example: 'joao@example.com' },
-                  curriculoLattes: { type: 'string', example: 'http://lattes.cnpq.br/123456789' },
-              },
-              required: ['nome', 'email'],
-          }
-      })
+    @ApiOperation({ summary: 'Criar palestrante' })
+    @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
+    @ApiBody({
+        schema: {
+            type: 'object',
+            properties: {
+                nome: { type: 'string', example: 'João Pereira' },
+                email: { type: 'string', format: 'email', example: 'joao@example.com' },
+                curriculoLattes: { type: 'string', example: 'http://lattes.cnpq.br/123456789' },
+            },
+            required: ['nome', 'email'],
+        }
+    })
   @ApiCreatedResponse({ type: Palestrante })
   create(@Body() dto: Partial<Palestrante>): Promise<Usuario> {
       return this.service.create(dto);
