@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put } from '@nestjs/common';
 import { EventoService } from './evento.service';
 import { CreateEventoDto } from './dto/create-evento.dto';
 import { UpdateEventoDto } from './dto/update-evento.dto';
@@ -17,7 +17,7 @@ export class EventoController {
 
   @Post()
   @ApiOperation({ summary: 'Criar evento' })
-  @ApiConsumes('application/x-www-form-urlencoded')
+  @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
   @ApiBody({
     schema: { 
       type: 'object',
@@ -59,8 +59,22 @@ export class EventoController {
     return this.sessaoService.findByEvento(id);
   }
 
-  @Patch(':id')
+  @Put(':id')
+  @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
   @ApiOperation({ summary: 'Atualizar evento por ID' })
+  @ApiBody({
+    schema: { 
+      type: 'object',
+      properties: {
+        nome: { type: 'string', example: 'Evento de Tecnologia' },
+        descricao: { type: 'string', example: 'Um evento sobre tecnologia.' },
+        data: { type: 'string', format: 'date-time', example: '2023-05-01T10:00:00Z' },
+        local: { type: 'string', example: 'São Paulo, SP' },
+        capacidadeMaxima: { type: 'number', example: 100 },
+      },
+      required: ['nome', 'descricao' , 'data', 'capacidadeMaxima'],
+    }
+  })
   @ApiOkResponse({ type: Evento })
   update(@Param('id') id: string, @Body() dto: UpdateEventoDto): Promise<Evento> {
     return this.eventoService.update(+id, dto);

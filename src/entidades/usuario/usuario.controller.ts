@@ -1,5 +1,6 @@
 import {
-    Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe,
+    Controller, Get, Post, Body, Param, Delete, ParseIntPipe,
+    Put,
 } from '@nestjs/common';
 import {
     ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse,
@@ -30,8 +31,19 @@ export class UsuarioController extends BaseUsuarioController<UsuarioService> {
         return this.service.findOne(+id);
     }
 
-    @Patch(':id')
+    @Put(':id')
     @ApiOperation({ summary: 'Atualizar usuário por ID' })
+    @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
+    @ApiBody({
+        schema: {
+            type: 'object',
+            properties: {
+                nome: { type: 'string', example: 'Gustavo Cortez' },
+                email: { type: 'string', format: 'email', example: 'gustavo@example.com' },
+            },
+            required: ['nome', 'email'],
+        }
+    })
     @ApiOkResponse({ type: Usuario })
     update(
         @Param('id') id: number,

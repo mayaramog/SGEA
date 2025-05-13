@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put } from '@nestjs/common';
 import { InscricaoService } from './inscricao.service';
 import { CreateInscricaoDto } from './dto/create-inscricao.dto';
 import { UpdateInscricaoDto } from './dto/update-inscricao.dto';
@@ -12,7 +12,7 @@ export class InscricaoController {
 
     @Post()
     @ApiOperation({ summary: 'Criar inscrição' })
-    @ApiConsumes('application/x-www-form-urlencoded')
+    @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
     @ApiBody({
         schema: {
             type: 'object',
@@ -41,16 +41,6 @@ export class InscricaoController {
     @ApiOkResponse({ type: Inscricao })
     findOne(@Param('id', ParseIntPipe) id: number) {
         return this.inscricaoService.findOne(id);
-    }
-
-    @Patch(':id')
-    @ApiOperation({ summary: 'Atualizar inscrição por ID' })
-    @ApiOkResponse({ type: Inscricao })
-    update(
-        @Param('id', ParseIntPipe) id: number,
-        @Body() dto: UpdateInscricaoDto,
-    ) {
-        return this.inscricaoService.update(id, dto);
     }
 
     @Delete(':id')

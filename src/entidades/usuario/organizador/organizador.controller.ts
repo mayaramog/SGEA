@@ -22,7 +22,7 @@ export class OrganizadorController extends BaseUsuarioController<OrganizadorServ
 
   @Post()
   @ApiOperation({ summary: 'Criar organizador' })
-  @ApiConsumes('application/x-www-form-urlencoded')
+  @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
   @ApiBody({
       schema: {
           type: 'object',

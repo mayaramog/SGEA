@@ -22,7 +22,7 @@ export class ParticipanteController extends BaseUsuarioController<ParticipanteSe
 
   @Post()
   @ApiOperation({ summary: 'Criar participante' })
-  @ApiConsumes('application/x-www-form-urlencoded')
+  @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
   @ApiBody({
       schema: {
           type: 'object',

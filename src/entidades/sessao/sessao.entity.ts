@@ -17,11 +17,11 @@ export abstract class Sessao extends BaseEntity {
     @Column()
     titulo: string;
 
-    @ApiProperty({ description: 'Descrição da sessão', example: 'Uma visão geral do framework', nullable: true })
+    @ApiProperty({ description: 'Descrição da sessão', example: 'Uma visão geral do framework, minicurso lecionado pelo especialista Gustavo Cortez de Paula', nullable: true })
     @Column({ nullable: true })
     descricao: string;
 
-    @ApiProperty({ description: 'Duração em minutos', example: 90 })
+    @ApiProperty({ description: 'Duração em horas', example: 40 })
     @Column()
     duracao: number;
 
