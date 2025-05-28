@@ -17,6 +17,27 @@ export class UsuarioController extends BaseUsuarioController<UsuarioService> {
         super(service)
     }
 
+    @Post()
+    @ApiOperation({ summary: 'Criar usuário' })
+    @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
+    @ApiBody({
+            schema: {
+                type: 'object',
+                properties: {
+                    nome: { type: 'string', example: 'João Pereira' },
+                    email: { type: 'string', format: 'email', example: 'joao@example.com' },
+                    nivelAcesso: { type: 'string', example: 'admin' },
+                    curriculoLattes: { type: 'string', example: 'http://lattes.cnpq.br/123456789' },
+                    dataInscricao: { type: 'string', format: 'date-time', example: '2023-05-01T10:00:00Z' },
+                },
+                required: ['nome', 'email'],
+            }
+        })
+    @ApiCreatedResponse({ type: Usuario })
+    create(@Body() dto: Partial<Usuario>): Promise<Usuario> {
+        return this.service.create(dto);
+    }
+
     @Get()
     @ApiOperation({ summary: 'Listar todos os usuários' })
     @ApiOkResponse({ type: [Usuario] })
@@ -49,7 +70,7 @@ export class UsuarioController extends BaseUsuarioController<UsuarioService> {
         @Param('id') id: number,
         @Body() dto: Partial<Usuario>,
     ): Promise<Usuario> {
-        const data: Partial<Usuario> = { ...dto, type: dto.type };
+        const data: Partial<Usuario> = { ...dto};
         return this.service.update(+id, data);
     }
 
