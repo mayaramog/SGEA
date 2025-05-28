@@ -8,15 +8,10 @@ import {
 } from 'typeorm';
 import { Inscricao } from '../inscricao/inscricao.entity';
 import { Certificado } from '../certificado/certificado.entity';
-import { UserRole } from './usuarios.enum';
 import { Evento } from '../evento/evento.entity';
 import { BaseEntity } from '../entidade-base/base.entity';
 
 @Entity()
-@TableInheritance({
-    pattern: 'STI',
-    column: { name: 'type', type: 'varchar' }
-})
 export abstract class Usuario extends BaseEntity {
 
     @ApiProperty({ description: 'Nome completo do usuário', example: 'Gustavo Cortez' })
@@ -34,10 +29,6 @@ export abstract class Usuario extends BaseEntity {
     @ApiHideProperty()
     @OneToMany(() => Certificado, c => c.usuario)
     certificados: Certificado[];
-
-    @ApiProperty({ description: 'Discriminador do subtipo de usuário', enum: UserRole, example: 'participante'})
-    @Column({ name: 'type' })
-    type: UserRole;
 
     @OneToMany(() => Evento, e => e.organizador)
     eventos: Evento[];

@@ -72,7 +72,6 @@ export class INITBD1745259032023 implements MigrationInterface {
             "id" SERIAL NOT NULL,
             "nome" character varying NOT NULL,
             "email" character varying NOT NULL,
-            "type" character varying NOT NULL,
             "dataInscricao" TIMESTAMP,
             "curriculoLattes" character varying,
             "nivelAcesso" character varying,
@@ -81,7 +80,6 @@ export class INITBD1745259032023 implements MigrationInterface {
             CONSTRAINT "UQ_2863682842e688ca198eb25c124" UNIQUE ("email"),
             CONSTRAINT "PK_a56c58e5cabaa04fb2c98d2d7e2" PRIMARY KEY ("id")
         )`);
-        await queryRunner.query(`CREATE INDEX "IDX_7dd800c4bf0e3580c569a2dcf4" ON "usuario" ("type")`);
 
         await queryRunner.query(`ALTER TABLE "sessao" ADD CONSTRAINT "FK_1ab0792e40624c46bd2567f45c5" FOREIGN KEY ("eventoId") REFERENCES "evento"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "certificado" ADD CONSTRAINT "FK_158e6df3b37a808af734d9b553b" FOREIGN KEY ("usuarioId") REFERENCES "usuario"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
