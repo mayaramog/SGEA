@@ -12,5 +12,6 @@ import { InscricaoController } from './inscricao.controller';
     ],
     providers: [InscricaoService],
     controllers: [InscricaoController],
+    exports: [InscricaoService],
 })
 export class InscricaoModule {}

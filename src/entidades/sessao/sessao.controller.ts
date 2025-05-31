@@ -1,12 +1,17 @@
 import { Controller, Get, Param, Put, Delete, ParseIntPipe, Body } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { SessaoService } from './sessao.service';
+import { InscricaoService } from '../inscricao/inscricao.service'; // novo
 import { Sessao } from './sessao.entity';
+import { Usuario } from '../usuario/usuario.entity'; // para retorno
 
 @ApiTags('sessions')
 @Controller('sessions')
 export class SessaoController {
-  constructor(private readonly sessaoService: SessaoService) {}
+  constructor(
+    private readonly sessaoService: SessaoService,
+    private readonly inscrService: InscricaoService, // novo
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Listar todas as sessões' })
@@ -48,5 +53,12 @@ export class SessaoController {
   @ApiNoContentResponse()
   remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.sessaoService.remove(id);
+  }
+
+  @Get(':id/participants')
+  @ApiOperation({ summary: 'Listar participantes de uma sessão' })
+  @ApiOkResponse({ type: [Usuario] })
+  findParticipants(@Param('id', ParseIntPipe) id: number): Promise<Usuario[]> {
+    return this.inscrService.findParticipantsBySession(id);
   }
 }

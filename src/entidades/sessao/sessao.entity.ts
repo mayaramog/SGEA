@@ -5,10 +5,15 @@ PrimaryGeneratedColumn,
 Column,
 TableInheritance,
 ManyToOne,
+ManyToMany,
+JoinTable,
+OneToMany,
 } from 'typeorm';
 import { Evento } from '../evento/evento.entity';
 import { SessaoTipo } from './sessao.enum';
 import { BaseEntity } from '../entidade-base/base.entity';
+import { Usuario } from '../usuario/usuario.entity';
+import { Inscricao } from '../inscricao/inscricao.entity';
 
 @Entity()
 @TableInheritance({ column: { name: 'type', type: 'varchar' } })
@@ -36,4 +41,17 @@ export abstract class Sessao extends BaseEntity {
     })
     @Column({ name: 'tipo' })
     tipo: SessaoTipo;
+
+    @ApiProperty({ description: 'Palestrantes da sessão' })
+    @ManyToMany(() => Usuario, u => u.sessionsAsSpeaker)
+    @JoinTable({ name: 'sessao_speakers' })
+    speakers: Usuario[];
+
+    @ApiHideProperty()
+    @OneToMany(() => Inscricao, i => i.sessao)
+    inscricoes: Inscricao[];
+
+    @ApiProperty({ description: 'Capacidade máxima da sessão', example: 30, nullable: true })
+    @Column({ nullable: true })
+    capacidadeMaxima?: number;
 }

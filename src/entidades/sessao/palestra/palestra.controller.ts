@@ -14,19 +14,23 @@ export class PalestraController {
     @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
     @ApiBody({
         schema: {
-        type: 'object',
-        properties: {
+            type: 'object',
+            properties: {
             titulo: { type: 'string', example: 'Patterns em Node' },
             descricao: { type: 'string', example: 'Design patterns aplicados em backend.' },
-            duracao : { type: 'number', description: 'Duração da palestra em horas', example: 2 },
+            duracao: { type: 'number', description: 'Duração da palestra em horas', example: 2 },
             dataHora: { type: 'string', format: 'date-time', example: '2023-05-10T11:00:00Z' },
             eventoId: { type: 'number', example: 1 },
-        },
-        required: ['titulo', 'dataHora', 'eventoId'],
+            speakerId: { type: 'number', example: 1 },  // novo
+            },
+            required: ['titulo', 'dataHora', 'eventoId', 'speakerId'],
         }
     })
     @ApiCreatedResponse({ type: Palestra })
-    create(@Body() dto: Partial<Palestra> & { eventoId: number }): Promise<Palestra> {
+    create(
+        @Body()
+        dto: Partial<Palestra> & { eventoId: number; speakerId: number },
+    ): Promise<Palestra> {
         return this.sessaoService.create({ ...dto, tipo: SessaoTipo.Palestra });
     }
 }

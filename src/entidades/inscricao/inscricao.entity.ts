@@ -1,9 +1,10 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from 'typeorm';
 import { Usuario } from '../usuario/usuario.entity';
 import { Evento } from '../evento/evento.entity';
-import { InscricaoTipo } from './inscricao.enum';
+import { Sessao } from '../sessao/sessao.entity';
 import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
 import { BaseEntity } from '../entidade-base/base.entity';
+import { InscricaoTipo } from './inscricao.enum';
 
 @Entity()
 export class Inscricao extends BaseEntity {
@@ -23,4 +24,8 @@ export class Inscricao extends BaseEntity {
     @ApiHideProperty()
     @ManyToOne(() => Evento, e => e.inscricoes)
     evento: Evento;
+
+    @ApiHideProperty()
+    @ManyToOne(() => Sessao, s => s.inscricoes, { nullable: true })
+    sessao?: Sessao;
 }

@@ -5,6 +5,7 @@ import { Sessao } from './sessao.entity';
 import { Palestra } from './palestra/palestra.entity';
 import { Minicurso } from './minicurso/minicurso.entity';
 import { Evento } from '../evento/evento.entity';
+import { Usuario } from '../usuario/usuario.entity';
 
 @Injectable()
 export class SessaoService {
@@ -15,8 +16,10 @@ export class SessaoService {
     private readonly palestraRepo: Repository<Palestra>,
     @InjectRepository(Minicurso)
     private readonly minicursoRepo: Repository<Minicurso>,
-    @InjectRepository(Evento)                        
+    @InjectRepository(Evento)
     private readonly eventoRepo: Repository<Evento>,
+    @InjectRepository(Usuario)
+    private readonly usuarioRepo: Repository<Usuario>,
   ) {}
 
   async findAll(): Promise<Sessao[]> {
@@ -36,20 +39,33 @@ export class SessaoService {
     });
   }
 
-  async create(data: Partial<Sessao> & { eventoId: number }): Promise<Sessao> {
-    const { eventoId, tipo, ...rest } = data;
+  async create(data: Partial<Sessao> & { eventoId: number; speakerId?: number }): Promise<Sessao> {
+    const { eventoId, tipo, speakerId, ...rest } = data;
     const evento = await this.eventoRepo.findOne({ where: { id: eventoId } });
     if (!evento) throw new NotFoundException(`Evento #${eventoId} não encontrado`);
     const sessao = this.sessaoRepo.create({ ...rest, tipo, evento });
+    if (speakerId) {
+      const user = await this.usuarioRepo.findOne({ where: { id: speakerId } });
+      if (!user) throw new NotFoundException(`Usuario #${speakerId} não encontrado`);
+      sessao.speakers = [user];
+    }
     return this.sessaoRepo.save(sessao);
   }
 
-  async update(id: number, data: Partial<Sessao> & { eventoId?: number }): Promise<Sessao> {
+  async update(
+    id: number,
+    data: Partial<Sessao> & { eventoId?: number; speakerId?: number },
+  ): Promise<Sessao> {
     const sessao = await this.findOne(id);
     if (data.eventoId) {
-      const evento = await this.eventoRepo.findOne({ where: { id: data.eventoId } });
-      if (!evento) throw new NotFoundException(`Evento #${data.eventoId} não encontrado`);
-      sessao.evento = evento;
+      const ev = await this.eventoRepo.findOne({ where: { id: data.eventoId } });
+      if (!ev) throw new NotFoundException(`Evento #${data.eventoId} não encontrado`);
+      sessao.evento = ev;
+    }
+    if (data.speakerId) {
+      const user = await this.usuarioRepo.findOne({ where: { id: data.speakerId } });
+      if (!user) throw new NotFoundException(`Usuario #${data.speakerId} não encontrado`);
+      sessao.speakers = [user];
     }
     Object.assign(sessao, data);
     return this.sessaoRepo.save(sessao);

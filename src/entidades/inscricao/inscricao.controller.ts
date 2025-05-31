@@ -1,52 +1,52 @@
-import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put } from '@nestjs/common';
+import {
+    Controller, Get, Post, Body, Param, Delete, ParseIntPipe, HttpCode,
+} from '@nestjs/common';
+import {
+    ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse,
+    ApiNoContentResponse, ApiBody, ApiConsumes,
+} from '@nestjs/swagger';
 import { InscricaoService } from './inscricao.service';
 import { CreateInscricaoDto } from './dto/create-inscricao.dto';
-import { UpdateInscricaoDto } from './dto/update-inscricao.dto';
-import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { Inscricao } from './inscricao.entity';
+import { Usuario } from '../usuario/usuario.entity';
 
 @ApiTags('enrollments')
 @Controller('enrollments')
 export class InscricaoController {
-    constructor(private readonly inscricaoService: InscricaoService) {}
+    constructor(private readonly inscrService: InscricaoService) {}
 
     @Post()
-    @ApiOperation({ summary: 'Criar inscrição' })
+    @ApiOperation({ summary: 'Inscrever participante no evento' })
     @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
-    @ApiBody({
-        schema: {
-            type: 'object',
-            properties: {
-                usuarioId: { type: 'number', example: 1 },
-                eventoId: { type: 'number', example: 1 },
-                sessaoId: { type: 'number', example: 1 },
-            },
-            required: ['usuarioId', 'eventoId', 'sessaoId'],
-        }
-    })
     @ApiCreatedResponse({ type: Inscricao })
-    create(@Body() dto: CreateInscricaoDto) {
-        return this.inscricaoService.create(dto);
+    create(@Body() dto: CreateInscricaoDto): Promise<Inscricao> {
+        return this.inscrService.create(dto);
     }
 
-    @Get()
-    @ApiOperation({ summary: 'Listar todas as inscrições' })
-    @ApiOkResponse({ type: [Inscricao] })
-    findAll() {
-        return this.inscricaoService.findAll();
+    @Post(':id/workshops')
+    @ApiOperation({ summary: 'Selecionar sessão manual para inscrição' })
+    @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
+    @ApiBody({ schema: { type: 'object', properties: { sessaoId: { type: 'number', description: 'Id da sessão para inscrição' }}, required: ['sessaoId'] } })
+    @ApiCreatedResponse({ type: Inscricao })
+    selectSession(
+        @Param('id', ParseIntPipe) id: number,
+        @Body('sessaoId') sessaoId: number,
+    ): Promise<Inscricao> {
+        return this.inscrService.selectSession(id, sessaoId);
     }
 
-    @Get(':id')
-    @ApiOperation({ summary: 'Obter inscrição por ID' })
-    @ApiOkResponse({ type: Inscricao })
-    findOne(@Param('id', ParseIntPipe) id: number) {
-        return this.inscricaoService.findOne(id);
+    @Get('events/:id/participants')
+    @ApiOperation({ summary: 'Listar participantes de um evento' })
+    @ApiOkResponse({ type: [Usuario] })
+    findParticipantsByEvent(@Param('id', ParseIntPipe) id: number): Promise<Usuario[]> {
+        return this.inscrService.findParticipantsByEvent(id);
     }
 
     @Delete(':id')
-    @ApiOperation({ summary: 'Remover inscrição por ID' })
+    @ApiOperation({ summary: 'Cancelar inscrição do participante no evento' })
     @ApiNoContentResponse()
-    remove(@Param('id', ParseIntPipe) id: number) {
-        return this.inscricaoService.remove(id);
+    @HttpCode(204)
+    remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+        return this.inscrService.remove(id);
     }
-}
+} 

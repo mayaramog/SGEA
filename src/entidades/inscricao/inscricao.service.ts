@@ -1,44 +1,119 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import { Inscricao } from './inscricao.entity';
 import { Usuario } from '../usuario/usuario.entity';
 import { Evento } from '../evento/evento.entity';
+import { Sessao } from '../sessao/sessao.entity'; // novo
 import { CreateInscricaoDto } from './dto/create-inscricao.dto';
 import { UpdateInscricaoDto } from './dto/update-inscricao.dto';
+import { SessaoTipo } from '../sessao/sessao.enum'; // para filtro de tipo
 
 @Injectable()
 export class InscricaoService {
     constructor(
         @InjectRepository(Inscricao)
-        private inscricaoRepo: Repository<Inscricao>,
+        private inscrRepo: Repository<Inscricao>,
         @InjectRepository(Usuario)
-        private usuarioRepo: Repository<Usuario>,
+        private userRepo: Repository<Usuario>,
         @InjectRepository(Evento)
-        private eventoRepo: Repository<Evento>,
+        private eventRepo: Repository<Evento>,
     ) {}
 
     async create(dto: CreateInscricaoDto): Promise<Inscricao> {
-        const usuario = await this.usuarioRepo.findOne({ where: { id: dto.usuarioId } });
-        if (!usuario) throw new NotFoundException('Usuário não encontrado');
-        const evento = await this.eventoRepo.findOne({ where: { id: dto.eventoId } });
-        if (!evento) throw new NotFoundException('Evento não encontrado');
-
-        const nova = this.inscricaoRepo.create({
-        usuario,
-        evento,
+        const { usuarioId, eventoId, sessaoId } = dto;
+        const exists = await this.inscrRepo.findOne({
+        where: { usuario: { id: usuarioId }, evento: { id: eventoId }, sessao: IsNull() },
+        });
+        if (exists) throw new ConflictException('Usuário já inscrito neste evento');
+        const event = await this.eventRepo.findOne({ where: { id: eventoId } });
+        if (!event) throw new NotFoundException('Evento não encontrado');
+        const countEv = await this.inscrRepo.count({
+        where: { evento: { id: eventoId }, sessao: IsNull() },
+        });
+        if (countEv >= event.capacidadeMaxima)
+        throw new ConflictException('Não há vagas disponíveis no evento');
+        const user = await this.userRepo.findOne({ where: { id: usuarioId } });
+        if (!user) throw new NotFoundException('Usuário não encontrado');
+        const main = this.inscrRepo.create({
+        usuario: user,
+        evento: event,
         dataInscricao: new Date(),
         status: 'PENDENTE',
         });
-        return this.inscricaoRepo.save(nova);
+        const savedMain = await this.inscrRepo.save(main);
+        const autoList = await this.inscrRepo.manager
+        .getRepository(Sessao)
+        .find({ where: { evento: { id: eventoId }, tipo: SessaoTipo.Palestra } });
+        for (const s of autoList) {
+        await this.inscrRepo.save(
+            this.inscrRepo.create({
+            usuario: user,
+            evento: event,
+            sessao: s,
+            dataInscricao: new Date(),
+            status: 'CONFIRMADA',
+            }),
+        );
+        }
+        if (sessaoId) {
+        await this.selectSession(savedMain.id, sessaoId);
+        }
+        return savedMain;
+    }
+
+    async selectSession(enrollId: number, sessaoId: number): Promise<Inscricao> {
+        const main = await this.inscrRepo.findOne({
+        where: { id: enrollId },
+            relations: ['usuario', 'evento'],
+        });
+        if (!main) throw new NotFoundException('Inscrição principal não encontrada');
+        const sess = await this.inscrRepo.manager
+        .getRepository(Sessao)
+        .findOne({ where: { id: sessaoId }, relations: ['evento'] });
+        if (!sess) throw new NotFoundException('Sessão não encontrada');
+        // checa capacidade da sessão
+        const qtd = await this.inscrRepo.count({ where: { sessao: { id: sessaoId } } });
+        if (qtd >= (sess.capacidadeMaxima ?? Infinity))
+        throw new ConflictException('Não há vagas na sessão');
+        // checa duplicata
+        const dup = await this.inscrRepo.findOne({
+        where: { usuario: { id: main.usuario.id }, sessao: { id: sessaoId } },
+        });
+        if (dup) throw new ConflictException('Já inscrito nesta sessão');
+        // cria
+        const ins = this.inscrRepo.create({
+        usuario: main.usuario,
+        evento: main.evento,
+        sessao: sess,
+        dataInscricao: new Date(),
+        status: 'CONFIRMADA',
+        });
+        return this.inscrRepo.save(ins);
+    }
+
+    async findParticipantsByEvent(eventoId: number): Promise<Usuario[]> {
+        const list = await this.inscrRepo.find({
+        where: { evento: { id: eventoId }, sessao: IsNull() },
+        relations: ['usuario'],
+        });
+        return list.map(i => i.usuario);
+    }
+
+    async findParticipantsBySession(sessaoId: number): Promise<Usuario[]> {
+        const list = await this.inscrRepo.find({
+        where: { sessao: { id: sessaoId } },
+        relations: ['usuario'],
+        });
+        return list.map(i => i.usuario);
     }
 
     findAll(): Promise<Inscricao[]> {
-        return this.inscricaoRepo.find({ relations: ['usuario', 'evento'] });
+        return this.inscrRepo.find({ relations: ['usuario', 'evento'] });
     }
 
     async findOne(id: number): Promise<Inscricao> {
-        const inscricao = await this.inscricaoRepo.findOne({
+        const inscricao = await this.inscrRepo.findOne({
         where: { id },
         relations: ['usuario', 'evento'],
         });
@@ -49,22 +124,22 @@ export class InscricaoService {
     async update(id: number, dto: UpdateInscricaoDto): Promise<Inscricao> {
         const inscricao = await this.findOne(id);
         if (dto.usuarioId) {
-        const usuario = await this.usuarioRepo.findOne({ where: { id: dto.usuarioId } });
+        const usuario = await this.userRepo.findOne({ where: { id: dto.usuarioId } });
         if (!usuario) throw new NotFoundException('Usuário não encontrado');
         inscricao.usuario = usuario;
         }
         if (dto.eventoId) {
-        const evento = await this.eventoRepo.findOne({ where: { id: dto.eventoId } });
+        const evento = await this.eventRepo.findOne({ where: { id: dto.eventoId } });
         if (!evento) throw new NotFoundException('Evento não encontrado');
         inscricao.evento = evento;
         }
         if (dto.dataInscricao) inscricao.dataInscricao = dto.dataInscricao;
         if (dto.status) inscricao.status = dto.status;
-        return this.inscricaoRepo.save(inscricao);
+        return this.inscrRepo.save(inscricao);
     }
 
     async remove(id: number): Promise<void> {
-        const res = await this.inscricaoRepo.delete(id);
+        const res = await this.inscrRepo.delete(id);
         if (!res.affected) throw new NotFoundException('Inscrição não encontrada');
     }
 }

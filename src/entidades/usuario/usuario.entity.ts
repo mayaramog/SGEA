@@ -5,11 +5,14 @@ import {
     Column,
     TableInheritance,
     OneToMany,
+    JoinTable,
+    ManyToMany,
 } from 'typeorm';
 import { Inscricao } from '../inscricao/inscricao.entity';
 import { Certificado } from '../certificado/certificado.entity';
 import { Evento } from '../evento/evento.entity';
 import { BaseEntity } from '../entidade-base/base.entity';
+import { Sessao } from '../sessao/sessao.entity';
 
 @Entity()
 export abstract class Usuario extends BaseEntity {
@@ -32,4 +35,8 @@ export abstract class Usuario extends BaseEntity {
 
     @OneToMany(() => Evento, e => e.organizador)
     eventos: Evento[];
+
+    @ApiHideProperty()
+    @ManyToMany(() => Sessao, s => s.speakers)
+    sessionsAsSpeaker: Sessao[];
 }
