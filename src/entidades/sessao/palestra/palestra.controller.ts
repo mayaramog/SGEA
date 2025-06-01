@@ -21,9 +21,10 @@ export class PalestraController {
             duracao: { type: 'number', description: 'Duração da palestra em horas', example: 2 },
             dataHora: { type: 'string', format: 'date-time', example: '2023-05-10T11:00:00Z' },
             eventoId: { type: 'number', example: 1 },
-            speakerId: { type: 'number', example: 1 },  // novo
+            speakerId: { type: 'number', example: 1 },
+            inscricaoAutomatica: { type: 'boolean', example: true, default: true, nullable: false },
             },
-            required: ['titulo', 'dataHora', 'eventoId', 'speakerId'],
+            required: ['titulo', 'dataHora', 'eventoId', 'speakerId', 'inscricaoAutomatica'],
         }
     })
     @ApiCreatedResponse({ type: Palestra })

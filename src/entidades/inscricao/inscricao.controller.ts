@@ -18,6 +18,16 @@ export class InscricaoController {
     @Post()
     @ApiOperation({ summary: 'Inscrever participante no evento' })
     @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
+    @ApiBody({
+        schema: {
+            type: 'object',
+            properties: {
+                usuarioId: { type: 'number', description: 'ID do usuário que está se inscrevendo' },
+                eventoId: { type: 'number', description: 'ID do evento para inscrição' },
+            },
+            required: ['usuarioId', 'eventoId'],
+        },
+    })
     @ApiCreatedResponse({ type: Inscricao })
     create(@Body() dto: CreateInscricaoDto): Promise<Inscricao> {
         return this.inscrService.create(dto);
@@ -49,4 +59,4 @@ export class InscricaoController {
     remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
         return this.inscrService.remove(id);
     }
-} 
+}
