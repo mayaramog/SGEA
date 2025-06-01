@@ -54,4 +54,8 @@ export abstract class Sessao extends BaseEntity {
     @ApiProperty({ description: 'Capacidade máxima da sessão', example: 30, nullable: true })
     @Column({ nullable: true })
     capacidadeMaxima?: number;
+
+    @ApiProperty({ description: 'Incrição automática?', example: true, nullable: false, default: true })
+    @Column({ type: 'boolean', default: true })
+    inscricaoAutomatica: boolean;
 }

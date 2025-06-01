@@ -15,6 +15,7 @@ export class INITBD1745259032023 implements MigrationInterface {
             "eventoId" integer,
             "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
             "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
+            "inscricaoAutomatica" boolean NOT NULL DEFAULT true,
             CONSTRAINT "PK_6ad1833c3da79f1ea71a741a181" PRIMARY KEY ("id")
         )`);
         await queryRunner.query(`CREATE INDEX "IDX_bf07d24ef1761f33dc31c10034" ON "sessao" ("type")`);

@@ -27,6 +27,7 @@ export class EventoController {
         data: { type: 'string', format: 'date-time', example: '2023-05-01T10:00:00Z' },
         local: { type: 'string', example: 'São Paulo, SP' },
         capacidadeMaxima: { type: 'number', example: 100 },
+        link: { type: 'string', example: 'https://www.exemplo.com/evento' },
       },
       required: ['nome', 'descricao' , 'data', 'capacidadeMaxima'],
     }
@@ -71,6 +72,7 @@ export class EventoController {
         data: { type: 'string', format: 'date-time', example: '2023-05-01T10:00:00Z' },
         local: { type: 'string', example: 'São Paulo, SP' },
         capacidadeMaxima: { type: 'number', example: 100 },
+        link: { type: 'string', example: 'https://www.exemplo.com/evento' },
       },
       required: ['nome', 'descricao' , 'data', 'capacidadeMaxima'],
     }
