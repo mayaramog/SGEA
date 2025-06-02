@@ -23,41 +23,41 @@ export class InscricaoService {
     async create(dto: CreateInscricaoDto): Promise<Inscricao> {
         const { usuarioId, eventoId, sessaoId } = dto;
         const exists = await this.inscrRepo.findOne({
-        where: { usuario: { id: usuarioId }, evento: { id: eventoId }, sessao: IsNull() },
+            where: { usuario: { id: usuarioId }, evento: { id: eventoId }, sessao: IsNull() },
         });
         if (exists) throw new ConflictException('Usuário já inscrito neste evento');
         const event = await this.eventRepo.findOne({ where: { id: eventoId } });
         if (!event) throw new NotFoundException('Evento não encontrado');
         const countEv = await this.inscrRepo.count({
-        where: { evento: { id: eventoId }, sessao: IsNull() },
+            where: { evento: { id: eventoId }, sessao: IsNull() },
         });
         if (countEv >= event.capacidadeMaxima)
         throw new ConflictException('Não há vagas disponíveis no evento');
         const user = await this.userRepo.findOne({ where: { id: usuarioId } });
         if (!user) throw new NotFoundException('Usuário não encontrado');
         const main = this.inscrRepo.create({
-        usuario: user,
-        evento: event,
-        dataInscricao: new Date(),
-        status: 'PENDENTE',
+            usuario: user,
+            evento: event,
+            dataInscricao: new Date(),
+            status: 'CONFIRMADA',
         });
         const savedMain = await this.inscrRepo.save(main);
         const autoList = await this.inscrRepo.manager
         .getRepository(Sessao)
-        .find({ where: { evento: { id: eventoId }, tipo: SessaoTipo.Palestra } });
+        .find({ where: { evento: { id: eventoId }, inscricaoAutomatica: true} });
         for (const s of autoList) {
-        await this.inscrRepo.save(
-            this.inscrRepo.create({
-            usuario: user,
-            evento: event,
-            sessao: s,
-            dataInscricao: new Date(),
-            status: 'CONFIRMADA',
-            }),
-        );
+            await this.inscrRepo.save(
+                this.inscrRepo.create({
+                usuario: user,
+                evento: event,
+                sessao: s,
+                dataInscricao: new Date(),
+                status: 'CONFIRMADA',
+                }),
+            );
         }
         if (sessaoId) {
-        await this.selectSession(savedMain.id, sessaoId);
+            await this.selectSession(savedMain.id, sessaoId);
         }
         return savedMain;
     }
@@ -78,16 +78,16 @@ export class InscricaoService {
         throw new ConflictException('Não há vagas na sessão');
         // checa duplicata
         const dup = await this.inscrRepo.findOne({
-        where: { usuario: { id: main.usuario.id }, sessao: { id: sessaoId } },
+            where: { usuario: { id: main.usuario.id }, sessao: { id: sessaoId } },
         });
         if (dup) throw new ConflictException('Já inscrito nesta sessão');
         // cria
         const ins = this.inscrRepo.create({
-        usuario: main.usuario,
-        evento: main.evento,
-        sessao: sess,
-        dataInscricao: new Date(),
-        status: 'CONFIRMADA',
+            usuario: main.usuario,
+            evento: main.evento,
+            sessao: sess,
+            dataInscricao: new Date(),
+            status: 'CONFIRMADA',
         });
         return this.inscrRepo.save(ins);
     }
@@ -141,5 +141,12 @@ export class InscricaoService {
     async remove(id: number): Promise<void> {
         const res = await this.inscrRepo.delete(id);
         if (!res.affected) throw new NotFoundException('Inscrição não encontrada');
+    }
+
+    async findMainEnrollments(eventoId: number): Promise<Inscricao[]> {
+        return this.inscrRepo.find({
+            where: { evento: { id: eventoId }, sessao: IsNull() },
+            relations: ['usuario'],
+        });
     }
 }

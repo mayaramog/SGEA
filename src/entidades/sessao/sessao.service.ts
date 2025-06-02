@@ -6,6 +6,7 @@ import { Palestra } from './palestra/palestra.entity';
 import { Minicurso } from './minicurso/minicurso.entity';
 import { Evento } from '../evento/evento.entity';
 import { Usuario } from '../usuario/usuario.entity';
+import { InscricaoService } from '../inscricao/inscricao.service';
 
 @Injectable()
 export class SessaoService {
@@ -20,6 +21,7 @@ export class SessaoService {
     private readonly eventoRepo: Repository<Evento>,
     @InjectRepository(Usuario)
     private readonly usuarioRepo: Repository<Usuario>,
+    private readonly inscrService: InscricaoService,
   ) {}
 
   async findAll(): Promise<Sessao[]> {
@@ -44,12 +46,16 @@ export class SessaoService {
     const evento = await this.eventoRepo.findOne({ where: { id: eventoId } });
     if (!evento) throw new NotFoundException(`Evento #${eventoId} não encontrado`);
     const sessao = this.sessaoRepo.create({ ...rest, tipo, evento });
-    if (speakerId) {
-      const user = await this.usuarioRepo.findOne({ where: { id: speakerId } });
-      if (!user) throw new NotFoundException(`Usuario #${speakerId} não encontrado`);
-      sessao.speakers = [user];
+    const saved = await this.sessaoRepo.save(sessao);
+
+    if (saved.inscricaoAutomatica) {
+      const mains = await this.inscrService.findMainEnrollments(eventoId);
+      for (const ins of mains) {
+        await this.inscrService.selectSession(ins.id, saved.id);
+      }
     }
-    return this.sessaoRepo.save(sessao);
+
+    return saved;
   }
 
   async update(
