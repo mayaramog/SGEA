@@ -46,6 +46,14 @@ export class InscricaoService {
         .getRepository(Sessao)
         .find({ where: { evento: { id: eventoId }, inscricaoAutomatica: true} });
         for (const s of autoList) {
+
+            const qtd = await this.inscrRepo.count({ where: { sessao: { id: s.id } } });
+            if (qtd >= (s.capacidadeMaxima ?? Infinity)) {
+                throw new ConflictException(
+                    `Você não pode ser inscrito na sessão automática "${s.titulo}" pois ela já atingiu a capacidade máxima.`,
+                );
+            }
+
             await this.inscrRepo.save(
                 this.inscrRepo.create({
                 usuario: user,
