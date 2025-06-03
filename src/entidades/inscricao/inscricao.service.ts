@@ -50,7 +50,7 @@ export class InscricaoService {
             const qtd = await this.inscrRepo.count({ where: { sessao: { id: s.id } } });
             if (qtd >= (s.capacidadeMaxima ?? Infinity)) {
                 throw new ConflictException(
-                    `Você não pode ser inscrito na sessão automática "${s.titulo}" pois ela já atingiu a capacidade máxima.`,
+                    'Você não pode ser inscrito na sessão automática "${s.titulo}" pois ela já atingiu a capacidade máxima.',
                 );
             }
 
