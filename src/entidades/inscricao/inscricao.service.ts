@@ -75,10 +75,12 @@ export class InscricaoService {
     async selectSession(enrollId: number, sessaoId: number): Promise<Inscricao> {
         const main = await this.inscrRepo.findOne({
         where: { id: enrollId },
-            relations: ['usuario', 'evento'],
+            relations: ['usuario', 'evento', 'sessao'],
         });
 
-        if (!main) throw new NotFoundException('Inscrição principal não encontrada');
+        // Verifica se a inscrição condiz a um evento, e não a uma sessao de um evento
+        // Achei mais organizado dessa forma
+        if (!main || main.sessao) throw new NotFoundException('Inscrição principal do evento não encontrada');
 
 
         const sess = await this.inscrRepo.manager
