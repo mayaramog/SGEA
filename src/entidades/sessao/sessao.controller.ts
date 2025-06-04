@@ -38,7 +38,6 @@ export class SessaoController {
           descricao: { type: 'string', example: 'Design patterns aplicados em backend.' },
           duracao : { type: 'number', description: 'Duração da palestra em horas', example: 2 },
           dataHora: { type: 'string', format: 'date-time', example: '2023-05-10T11:00:00Z' },
-          eventoId: { type: 'number', example: 1 },
       },
       required: ['titulo', 'dataHora', 'eventoId'],
       }
