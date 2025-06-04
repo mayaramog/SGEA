@@ -18,7 +18,9 @@ export class InscricaoService {
         private userRepo: Repository<Usuario>,
         @InjectRepository(Evento)
         private eventRepo: Repository<Evento>,
-    ) {}
+        @InjectRepository(Sessao)
+        private readonly sessaoRepo: Repository<Sessao>,
+) {}
 
     async create(dto: CreateInscricaoDto): Promise<Inscricao> {
         const { usuarioId, eventoId, sessaoId } = dto;
@@ -75,11 +77,19 @@ export class InscricaoService {
         where: { id: enrollId },
             relations: ['usuario', 'evento'],
         });
+
         if (!main) throw new NotFoundException('Inscrição principal não encontrada');
+
+
         const sess = await this.inscrRepo.manager
         .getRepository(Sessao)
         .findOne({ where: { id: sessaoId }, relations: ['evento'] });
         if (!sess) throw new NotFoundException('Sessão não encontrada');
+
+        const usuario = await this.findParticipantByEvent(sess.evento.id, main.usuario.id);
+
+        const verificaSessaoEvento = await this.findSessionByEvent(main.evento.id, sess.id);
+
         // checa capacidade da sessão
         const qtd = await this.inscrRepo.count({ where: { sessao: { id: sessaoId } } });
         if (qtd >= (sess.capacidadeMaxima ?? Infinity))
@@ -106,6 +116,27 @@ export class InscricaoService {
         relations: ['usuario'],
         });
         return list.map(i => i.usuario);
+    }
+
+    async findParticipantByEvent(eventoId: number, usuarioId: number): Promise<Usuario> {
+        const inscricao = await this.inscrRepo.findOne({
+            where: { evento: { id: eventoId }, usuario: { id: usuarioId }, sessao: IsNull() },
+            relations: ['usuario'],
+        });
+        if (!inscricao) {
+            throw new NotFoundException('O Usuário não está inscrito no Evento');
+        }  
+        return inscricao.usuario;
+    }
+
+    async findSessionByEvent(eventoId: number, id: number): Promise<Sessao> {
+        const sessao = await this.sessaoRepo.findOne({ where: { id }, relations: ['evento'] });
+        if(!sessao) throw new NotFoundException('A Sessão não existe');
+
+        if(sessao?.evento.id != eventoId) {
+            throw new NotFoundException('A Sessão não pertence ao evento que você esta inscrito');
+        }  
+        return sessao;
     }
 
     async findParticipantsBySession(sessaoId: number): Promise<Usuario[]> {
