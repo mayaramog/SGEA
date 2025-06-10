@@ -32,7 +32,30 @@ Exemplo de .env:
    ```
 5. Acesse a API em `http://localhost:3000` e utilize o Swagger disponível em `/docs` para explorar os endpoints.
 
-##
+
+##  Exemplos básicos de requisições HTTP para inscrição em eventos e seleção de sessões.
+1. Crie um Evento (POST com os dados do evento):
+   ```bash
+   http://localhost:3000/events   
+   ```
+2. Crie uma Palestra relacionada ao evento criado (POST com os dados da sessao com inscricaoAutomatica):
+   ```bash
+   http://localhost:3000/sessions/lecture  
+   ```
+3. Crie um Minicurso relacionada ao evento criado (POST com os dados da sessao sem inscricaoAutomatica):
+   ```bash
+   http://localhost:3000/sessions/workshop 
+   ```
+4. Faça a incrição de um usuário ao evento criado (o usuário vai ser inscrito também na palestra com inscricao automatica):
+   ```bash
+   http://localhost:3000/enrollments
+   ```
+5. Faça a incrição do mesmo usuário ao Minicurso do evento criado (envie no corpo o id do Minicurso):
+   ```bash
+   http://localhost:3000/enrollments/{id da inscrição do evento}/workshops
+   ```
+
+## Descrição 
 
 O objetivo do trabalho é desenvolver o Sistema de Gerenciamento de Eventos Acadêmicos
 (SGEA), uma aplicação backend que permita organizar e gerenciar eventos acadêmicos de forma
