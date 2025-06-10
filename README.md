@@ -46,11 +46,11 @@ Exemplo de .env:
    ```bash
    http://localhost:3000/sessions/workshop 
    ```
-4. Faça a incrição de um usuário ao evento criado (o usuário vai ser inscrito também na palestra com inscricao automatica):
+4. Faça a incrição de um usuário ao evento criado (POST, o usuário vai ser inscrito também na palestra com inscricao automatica):
    ```bash
    http://localhost:3000/enrollments
    ```
-5. Faça a incrição do mesmo usuário ao Minicurso do evento criado (envie no corpo o id do Minicurso):
+5. Faça a incrição do mesmo usuário ao Minicurso do evento criado (POST com o envio do id do Minicurso):
    ```bash
    http://localhost:3000/enrollments/{id da inscrição do evento}/workshops
    ```
