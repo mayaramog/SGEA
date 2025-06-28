@@ -5,7 +5,9 @@ import { UpdateEventoDto } from './dto/update-evento.dto';
 import { Evento } from './evento.entity';
 import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes, ApiQuery, getSchemaPath } from '@nestjs/swagger';
 import { SessaoService } from '../sessao/sessao.service';
+import { InscricaoService } from '../inscricao/inscricao.service';
 import { Sessao } from '../sessao/sessao.entity';
+import { Usuario } from '../usuario/usuario.entity';
 
 @ApiTags('events')
 @Controller('events')
@@ -13,6 +15,7 @@ export class EventoController {
   constructor(
     private readonly eventoService: EventoService,
     private readonly sessaoService: SessaoService,
+    private readonly inscrService: InscricaoService,
   ) {}
 
   @Post()
@@ -120,6 +123,12 @@ export class EventoController {
     return this.sessaoService.findByEventoPaginated(id, { page, limit, sort });
   }
 
+  @Get(':id/participants')
+  @ApiOperation({ summary: 'Listar participantes de um evento' })
+  @ApiOkResponse({ type: [Usuario] })
+  findParticipants(@Param('id', ParseIntPipe) id: number): Promise<Usuario[]> {
+      return this.inscrService.findParticipantsByEvent(id);
+  }
 
   @Put(':id')
   @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
