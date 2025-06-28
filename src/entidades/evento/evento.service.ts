@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Evento } from './evento.entity';
 import { CreateEventoDto } from './dto/create-evento.dto';
 import { UpdateEventoDto } from './dto/update-evento.dto';
+import { EventoStatus } from './evento.status.enum';
 
 @Injectable()
 export class EventoService {
@@ -13,7 +14,10 @@ export class EventoService {
   ) {}
 
   async create(dto: CreateEventoDto): Promise<Evento> {
-    const evento = this.eventoRepo.create(dto);
+    const evento = this.eventoRepo.create({
+      ...dto,
+      status: EventoStatus.Iniciado, 
+    });
     return this.eventoRepo.save(evento);
   }
 

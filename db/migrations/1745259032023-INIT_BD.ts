@@ -41,6 +41,7 @@ export class INITBD1745259032023 implements MigrationInterface {
             "data" TIMESTAMP NOT NULL,
             "local" character varying,
             "link" character varying,
+            "status" character varying NOT NULL,
             "capacidadeMaxima" integer NOT NULL,
             "organizadorId" integer,
             "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),

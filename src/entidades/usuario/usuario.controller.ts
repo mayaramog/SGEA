@@ -47,11 +47,11 @@ export class UsuarioController extends BaseUsuarioController<UsuarioService> {
     schema: {
         example: {
         content: [{
-            "id": 0,
-            "dateCreated": "2023-01-01T12:00:00Z",
-            "lastUpdated": "2023-01-02T12:00:00Z",
-            "nome": "Gustavo Cortez",
-            "email": "gustavo@example.com"
+            id: 0,
+            dateCreated: "2023-01-01T12:00:00Z",
+            lastUpdated: "2023-01-02T12:00:00Z",
+            nome: "Gustavo Cortez",
+            email: "gustavo@example.com"
         }],
         meta: {
             totalItems: 50,

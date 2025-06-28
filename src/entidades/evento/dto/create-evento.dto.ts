@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { EventoStatus } from '../evento.status.enum';
 
 export class CreateEventoDto {
   @ApiProperty({ description: 'Nome do evento' })
@@ -12,6 +13,9 @@ export class CreateEventoDto {
 
   @ApiProperty({ description: 'Local do evento', example:'São Paulo - SP' ,required: false})
   local: string;
+
+  @ApiProperty({ description: 'Status do evento' })
+  status: string;
 
   @ApiProperty({ description: 'Descrição do evento' })
   descricao: string;
