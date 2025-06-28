@@ -10,7 +10,13 @@ export class UsuarioService {
         private readonly usuarioRepo: Repository<Usuario>,
     ) {}
 
-    create(data: Partial<Usuario>): Promise<Usuario> {
+    async create(data: Partial<Usuario>): Promise<Usuario> {
+        const existing = await this.usuarioRepo.findOne({ where: { email: data.email } });
+
+        if (existing) {
+            throw new BadRequestException(`Já existe um usuário cadastrado com o e-mail: ${data.email}`);
+        }
+
         const user = this.usuarioRepo.create(data);
         return this.usuarioRepo.save(user);
     }
