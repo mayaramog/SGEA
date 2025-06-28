@@ -8,7 +8,6 @@ import {
 import { InscricaoService } from './inscricao.service';
 import { CreateInscricaoDto } from './dto/create-inscricao.dto';
 import { Inscricao } from './inscricao.entity';
-import { Usuario } from '../usuario/usuario.entity';
 
 @ApiTags('enrollments')
 @Controller('enrollments')
@@ -43,13 +42,6 @@ export class InscricaoController {
         @Body('sessaoId') sessaoId: number,
     ): Promise<Inscricao> {
         return this.inscrService.selectSession(id, sessaoId);
-    }
-
-    @Get('events/:id/participants')
-    @ApiOperation({ summary: 'Listar participantes de um evento' })
-    @ApiOkResponse({ type: [Usuario] })
-    findParticipantsByEvent(@Param('id', ParseIntPipe) id: number): Promise<Usuario[]> {
-        return this.inscrService.findParticipantsByEvent(id);
     }
 
     @Delete(':id')
