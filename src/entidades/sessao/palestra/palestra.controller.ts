@@ -5,12 +5,12 @@ import { Palestra } from './palestra.entity';
 import { SessaoTipo } from '../sessao.enum';
 
 @ApiTags('sessions')
-@Controller('sessions/lecture')
+@Controller('events/:id/sessions/lecture')
 export class PalestraController {
     constructor(private readonly sessaoService: SessaoService) {}
 
     @Post()
-    @ApiOperation({ summary: 'Criar palestra' })
+    @ApiOperation({ summary: 'Criar palestra para um evento específico' })
     @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
     @ApiBody({
         schema: {
@@ -20,18 +20,18 @@ export class PalestraController {
             descricao: { type: 'string', example: 'Design patterns aplicados em backend.' },
             duracao: { type: 'number', description: 'Duração da palestra em horas', example: 2 },
             dataHora: { type: 'string', format: 'date-time', example: '2023-05-10T11:00:00Z' },
-            eventoId: { type: 'number', example: 1 },
             speakerId: { type: 'number', example: 1 },
             inscricaoAutomatica: { type: 'boolean', example: true, default: true, nullable: false },
             },
-            required: ['titulo', 'dataHora', 'eventoId', 'speakerId', 'inscricaoAutomatica'],
+            required: ['titulo', 'dataHora', 'speakerId', 'inscricaoAutomatica'],
         }
     })
     @ApiCreatedResponse({ type: Palestra })
     create(
+        @Param('id', ParseIntPipe) id: number,
         @Body()
-        dto: Partial<Palestra> & { eventoId: number; speakerId: number },
+        dto: Partial<Palestra> & {speakerId: number },
     ): Promise<Palestra> {
-        return this.sessaoService.create({ ...dto, tipo: SessaoTipo.Palestra });
+        return this.sessaoService.create({ ...dto, tipo: SessaoTipo.Palestra, eventoId: id});
     }
 }
