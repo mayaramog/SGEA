@@ -1,10 +1,13 @@
 import {
     Controller, Get, Post, Body, Param, Delete, ParseIntPipe,
     Put,
+    Query,
 } from '@nestjs/common';
 import {
     ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse,
-    ApiNoContentResponse, ApiBody, ApiConsumes
+    ApiNoContentResponse, ApiBody, ApiConsumes,
+    ApiQuery,
+    getSchemaPath
 } from '@nestjs/swagger';
 import { UsuarioService } from './usuario.service';
 import { Usuario } from './usuario.entity';
@@ -40,9 +43,34 @@ export class UsuarioController extends BaseUsuarioController<UsuarioService> {
 
     @Get()
     @ApiOperation({ summary: 'Listar todos os usuários' })
-    @ApiOkResponse({ type: [Usuario] })
-    findAll(): Promise<Usuario[]> {
-        return this.service.findAll();
+    @ApiOkResponse({
+    schema: {
+        example: {
+        content: [{
+            "id": 0,
+            "dateCreated": "2023-01-01T12:00:00Z",
+            "lastUpdated": "2023-01-02T12:00:00Z",
+            "nome": "Gustavo Cortez",
+            "email": "gustavo@example.com"
+        }],
+        meta: {
+            totalItems: 50,
+            itemCount: 20,
+            totalPages: 3,
+            currentPage: 1
+        }
+        }
+    }
+    })
+    @ApiQuery({ name: 'page', type: Number, required: false, example: 1, description: 'Número da página (padrão: 1)' })
+    @ApiQuery({ name: 'limit', type: Number, required: false, example: 20, description: 'Número de itens por página (padrão: 20)' })
+    @ApiQuery({ name: 'sort', type: String, required: false, example: '', description: 'Ordenação da lista (ex: nome)' })
+    findAll(
+    @Query('page') page = 1,
+    @Query('limit') limit = 20,
+    @Query('sort') sort?: string,
+    ) {
+        return this.service.findAllPaginated({ page, limit, sort });
     }
 
     @Get(':id')

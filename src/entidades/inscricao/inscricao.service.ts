@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
 import { Inscricao } from './inscricao.entity';
@@ -148,12 +148,44 @@ export class InscricaoService {
         return sessao;
     }
 
-    async findParticipantsBySession(sessaoId: number): Promise<Usuario[]> {
-        const list = await this.inscrRepo.find({
-        where: { sessao: { id: sessaoId } },
-        relations: ['usuario'],
-        });
-        return list.map(i => i.usuario);
+    async findParticipantsBySessionPaginated(
+    sessaoId: number,
+    { page = 1, limit = 20, sort }: { page?: number; limit?: number; sort?: string }
+    ) {
+        const skip = (page - 1) * limit;
+
+        if (sort) {
+            const validColumns = this.userRepo.metadata.columns.map(col => col.propertyName);
+            if (!validColumns.includes(sort)) {
+            throw new BadRequestException(`Campo de ordenação '${sort}' inválido.`);
+            }
+        }
+
+        const query = this.userRepo
+            .createQueryBuilder('usuario')
+            .innerJoin('usuario.inscricoes', 'inscricao')
+            .innerJoin('inscricao.sessao', 'sessao')
+            .where('sessao.id = :sessaoId', { sessaoId });
+
+        if (sort) {
+            query.orderBy(`usuario.${sort}`, 'ASC');
+        }
+
+        query.skip(skip).take(limit);
+
+        const [content, total] = await query.getManyAndCount();
+
+        const totalPages = Math.ceil(total / limit);
+
+        return {
+            content,
+            meta: {
+            totalItems: total,
+            itemCount: content.length,
+            totalPages,
+            currentPage: Number(page),
+            },
+        };
     }
 
     findAll(): Promise<Inscricao[]> {

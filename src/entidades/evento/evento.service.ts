@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Evento } from './evento.entity';
@@ -17,8 +17,37 @@ export class EventoService {
     return this.eventoRepo.save(evento);
   }
 
-  findAll(): Promise<Evento[]> {
-    return this.eventoRepo.find();
+  async findAllPaginated({
+    page = 1,
+    limit = 20,
+    sort,
+  }: { page?: number; limit?: number; sort?: string }) {
+    const skip = (page - 1) * limit;
+
+    if (sort) {
+      const validColumns = this.eventoRepo.metadata.columns.map(col => col.propertyName);
+      if (!validColumns.includes(sort)) {
+        throw new BadRequestException(`Campo de ordenação '${sort}' inválido.`);
+      }
+    }
+
+    const [content, total] = await this.eventoRepo.findAndCount({
+      take: limit,
+      skip,
+      order: sort ? { [sort]: 'ASC' } : {},
+    });
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      content,
+      meta: {
+        totalItems: total,
+        itemCount: content.length,
+        totalPages,
+        currentPage: Number(page),
+      },
+    };
   }
 
   async findOne(id: number): Promise<Evento> {

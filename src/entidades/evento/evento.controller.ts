@@ -1,9 +1,9 @@
-import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put, Query } from '@nestjs/common';
 import { EventoService } from './evento.service';
 import { CreateEventoDto } from './dto/create-evento.dto';
 import { UpdateEventoDto } from './dto/update-evento.dto';
 import { Evento } from './evento.entity';
-import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes, ApiQuery, getSchemaPath } from '@nestjs/swagger';
 import { SessaoService } from '../sessao/sessao.service';
 import { Sessao } from '../sessao/sessao.entity';
 
@@ -39,9 +39,38 @@ export class EventoController {
 
   @Get()
   @ApiOperation({ summary: 'Listar todos os eventos' })
-  @ApiOkResponse({ type: [Evento] })
-  findAll(): Promise<Evento[]> {
-    return this.eventoService.findAll();
+  @ApiOkResponse({
+    schema: {
+      example: {
+        content: [{
+            id: 0,
+            dateCreated: "2023-01-01T12:00:00Z",
+            lastUpdated: "2023-01-02T12:00:00Z",
+            nome: "Conferência de Tecnologia",
+            descricao: "Uma conferência sobre as últimas tendências em tecnologia",
+            data: "2023-10-01T10:00:00Z",
+            local: "São Paulo, SP",
+            link: "https://www.exemplo.com/evento",
+            capacidadeMaxima: 100
+        }],
+        meta: {
+          totalItems: 50,
+          itemCount: 20,
+          totalPages: 3,
+          currentPage: 1
+        }
+      }
+    }
+  })
+  @ApiQuery({ name: 'page', type: 'number', required: false, example: 1, description: 'Número da página (padrão: 1)' })
+  @ApiQuery({ name: 'limit', type: 'number', required: false, example: 20, description: 'Número de itens por página (padrão: 20)' })
+  @ApiQuery({ name: 'sort', type: 'string', required: false, example: '', description: 'Ordenação da lista (ex: nome)' })
+  findAll(
+    @Query('page') page = 1,
+    @Query('limit') limit = 20,
+    @Query('sort') sort?: string,
+  ) {
+    return this.eventoService.findAllPaginated({ page, limit, sort });
   }
 
   @Get(':id')
@@ -53,12 +82,44 @@ export class EventoController {
 
   @Get(':id/sessions')
   @ApiOperation({ summary: 'Listar todas as sessões de um evento' })
-  @ApiOkResponse({ type: [Sessao] })
+  @ApiOkResponse({
+    schema: {
+      example: {
+        content: [{
+          id: 0,
+          dateCreated: "2023-01-01T12:00:00Z",
+          lastUpdated: "2023-01-02T12:00:00Z",
+          titulo: "Introdução ao NestJS",
+          descricao: "Uma visão geral do framework, minicurso lecionado pelo especialista Gustavo Cortez de Paula",
+          duracao: 40,
+          tipo: "minicurso",
+          speakers: [
+            "string"
+          ],
+          capacidadeMaxima: 30,
+          inscricaoAutomatica: true
+        }],
+        meta: {
+          totalItems: 50,
+          itemCount: 20,
+          totalPages: 3,
+          currentPage: 1
+        }
+      }
+    }
+  })
+  @ApiQuery({ name: 'page', type: 'number', required: false, example: 1, description: 'Número da página (padrão: 1)' })
+  @ApiQuery({ name: 'limit', type: 'number', required: false, example: 20, description: 'Número de sessões por página (padrão: 20)' })
+  @ApiQuery({ name: 'sort', type: 'string', required: false, example: '', description: 'Ordenação da lista (ex: titulo)' })
   findSessions(
     @Param('id', ParseIntPipe) id: number,
-  ): Promise<Sessao[]> {
-    return this.sessaoService.findByEvento(id);
+    @Query('page') page = 1,
+    @Query('limit') limit = 20,
+    @Query('sort') sort?: string,
+  ) {
+    return this.sessaoService.findByEventoPaginated(id, { page, limit, sort });
   }
+
 
   @Put(':id')
   @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
