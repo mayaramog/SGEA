@@ -4,6 +4,12 @@ import { Repository } from 'typeorm';
 import { Certificado } from './certificado.entity';
 import { CreateCertificadoDto } from './dto/create-certificado.dto';
 import { UpdateCertificadoDto } from './dto/update-certificado.dto';
+import * as puppeteer from 'puppeteer'; // Gerar PDFs
+import * as fs from 'fs'; // Ler HTML
+import * as path from 'path'; // Caminhos de arquivos
+import { Evento } from '../evento/evento.entity';
+import { Usuario } from '../usuario/usuario.entity';
+import { Sessao } from '../sessao/sessao.entity';
 
 @Injectable()
 export class CertificadoService {
@@ -27,13 +33,25 @@ export class CertificadoService {
         return cert;
     }
 
+    /*
     async update(id: number, dto: UpdateCertificadoDto): Promise<Certificado> {
         await this.repo.update(id, dto);
         return this.findOne(id);
     }
 
-    async remove(id: number): Promise<void> {
-        const res = await this.repo.delete(id);
-        if (res.affected === 0) throw new NotFoundException(`Certificado #${id} not found`);
+    async toIssueEventCertificates(eventoId: number): Promise<void> {
+        
+        // Certificados para participantes
+
+        // Certificados para palestrantes
     }
+
+    private async createCertificate(usuario: Usuario, evento: Evento, tipo: string, sessao?: Sessao): Promise<void> {
+
+    }
+
+    async generatePDF(id: number): Promise<Buffer> {
+        
+    }
+    */
 }

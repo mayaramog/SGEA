@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Body, Param, Put, Delete, Patch } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, Res } from '@nestjs/common';
+import { Response } from 'express';
 import { CertificadoService } from './certificado.service';
 import { CreateCertificadoDto } from './dto/create-certificado.dto';
 import { UpdateCertificadoDto } from './dto/update-certificado.dto';
@@ -44,20 +45,25 @@ export class CertificadoController {
         return this.service.findOne(+id);
     }
 
-    @Patch(':id') // A implementação do certificado não foi finalizada para a primeira entrega
-    @ApiOperation({ summary: 'Atualizar certificado por ID' })
-    @ApiOkResponse({ type: Certificado })
-    update(
-        @Param('id') id: string,
-        @Body() dto: UpdateCertificadoDto,
-    ): Promise<Certificado> {
-        return this.service.update(+id, dto);
-    }
+    /*
 
-    @Delete(':id')
-    @ApiOperation({ summary: 'Remover certificado por ID' })
-    @ApiNoContentResponse()
-    remove(@Param('id') id: string): Promise<void> {
-        return this.service.remove(+id);
+    !!!!!!!!!!!!!!!!Não sei como ficariam os endpoints para visualizar o certificado, será que tem que baixar?
+    Creio que a pessoa só precise revogar, air não sei!!!!!!!!!!!!!!!!!
+
+    @Post('emitir/:eventoId')
+    @ApiOperation({ summary: 'Emitir certificados para todos os participantes do evento' })
+    async certificates(@Param('eventoId') eventoId: string) {
+        await this.service.toIssueEventCertificates(+eventoId);
+        return { message: 'Certificados emitidos com sucesso' };
     }
+    
+
+    @Get(':id/pdf')
+    @ApiOperation({ summary: 'Visualizar certificado em PDF' })
+    async visualizePDF(@Param('id') id: string, @Res() res: Response) {
+        const pdf = await this.service.generatePDF(+id);
+        res.set({ 'Content-Type': 'application/pdf' });
+        res.send(pdf);
+    }
+    */
 }
