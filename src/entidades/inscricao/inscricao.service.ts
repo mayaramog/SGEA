@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
 import { Inscricao } from './inscricao.entity';
@@ -8,6 +8,8 @@ import { Sessao } from '../sessao/sessao.entity'; // novo
 import { CreateInscricaoDto } from './dto/create-inscricao.dto';
 import { UpdateInscricaoDto } from './dto/update-inscricao.dto';
 import { SessaoTipo } from '../sessao/sessao.enum'; // para filtro de tipo
+import { InscricaoStatus } from './inscricao.status.enum';
+import { InscricaoTipo } from './inscricao.tipo.enum';
 
 @Injectable()
 export class InscricaoService {
@@ -41,7 +43,8 @@ export class InscricaoService {
             usuario: user,
             evento: event,
             dataInscricao: new Date(),
-            status: 'CONFIRMADA',
+            tipo: InscricaoTipo.Evento,
+            status: InscricaoStatus.Confirmada,
         });
         const savedMain = await this.inscrRepo.save(main);
         const autoList = await this.inscrRepo.manager
@@ -62,7 +65,8 @@ export class InscricaoService {
                 evento: event,
                 sessao: s,
                 dataInscricao: new Date(),
-                status: 'CONFIRMADA',
+                tipo: InscricaoTipo.Sessao,
+                status: InscricaoStatus.Confirmada,
                 }),
             );
         }
@@ -96,18 +100,21 @@ export class InscricaoService {
         const qtd = await this.inscrRepo.count({ where: { sessao: { id: sessaoId } } });
         if (qtd >= (sess.capacidadeMaxima ?? Infinity))
         throw new ConflictException('Não há vagas na sessão');
+
         // checa duplicata
         const dup = await this.inscrRepo.findOne({
             where: { usuario: { id: main.usuario.id }, sessao: { id: sessaoId } },
         });
         if (dup) throw new ConflictException('Já inscrito nesta sessão');
+
         // cria
         const ins = this.inscrRepo.create({
             usuario: main.usuario,
             evento: main.evento,
             sessao: sess,
             dataInscricao: new Date(),
-            status: 'CONFIRMADA',
+            tipo: InscricaoTipo.Sessao,
+            status: InscricaoStatus.Confirmada,
         });
         return this.inscrRepo.save(ins);
     }
@@ -141,12 +148,44 @@ export class InscricaoService {
         return sessao;
     }
 
-    async findParticipantsBySession(sessaoId: number): Promise<Usuario[]> {
-        const list = await this.inscrRepo.find({
-        where: { sessao: { id: sessaoId } },
-        relations: ['usuario'],
-        });
-        return list.map(i => i.usuario);
+    async findParticipantsBySessionPaginated(
+    sessaoId: number,
+    { page = 1, limit = 20, sort }: { page?: number; limit?: number; sort?: string }
+    ) {
+        const skip = (page - 1) * limit;
+
+        if (sort) {
+            const validColumns = this.userRepo.metadata.columns.map(col => col.propertyName);
+            if (!validColumns.includes(sort)) {
+            throw new BadRequestException(`Campo de ordenação '${sort}' inválido.`);
+            }
+        }
+
+        const query = this.userRepo
+            .createQueryBuilder('usuario')
+            .innerJoin('usuario.inscricoes', 'inscricao')
+            .innerJoin('inscricao.sessao', 'sessao')
+            .where('sessao.id = :sessaoId', { sessaoId });
+
+        if (sort) {
+            query.orderBy(`usuario.${sort}`, 'ASC');
+        }
+
+        query.skip(skip).take(limit);
+
+        const [content, total] = await query.getManyAndCount();
+
+        const totalPages = Math.ceil(total / limit);
+
+        return {
+            content,
+            meta: {
+            totalItems: total,
+            itemCount: content.length,
+            totalPages,
+            currentPage: Number(page),
+            },
+        };
     }
 
     findAll(): Promise<Inscricao[]> {

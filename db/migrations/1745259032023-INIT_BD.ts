@@ -41,6 +41,7 @@ export class INITBD1745259032023 implements MigrationInterface {
             "data" TIMESTAMP NOT NULL,
             "local" character varying,
             "link" character varying,
+            "status" character varying NOT NULL,
             "capacidadeMaxima" integer NOT NULL,
             "organizadorId" integer,
             "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
@@ -64,6 +65,7 @@ export class INITBD1745259032023 implements MigrationInterface {
             "status" "inscricao_status_enum" NOT NULL,
             "usuarioId" integer,
             "eventoId" integer,
+            "tipo" character varying NOT NULL,
             "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
             "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
             CONSTRAINT "PK_c28e1e6a95a31f051e60b499382" PRIMARY KEY ("id")

@@ -1,5 +1,5 @@
-import { Controller, Get, Param, Put, Delete, ParseIntPipe, Body } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
+import { Controller, Get, Param, Put, Delete, ParseIntPipe, Body, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes, ApiQuery } from '@nestjs/swagger';
 import { SessaoService } from './sessao.service';
 import { InscricaoService } from '../inscricao/inscricao.service'; // novo
 import { Sessao } from './sessao.entity';
@@ -10,15 +10,40 @@ import { Usuario } from '../usuario/usuario.entity'; // para retorno
 export class SessaoController {
   constructor(
     private readonly sessaoService: SessaoService,
-    private readonly inscrService: InscricaoService, // novo
+    private readonly inscrService: InscricaoService, 
   ) {}
 
   @Get()
   @ApiOperation({ summary: 'Listar todas as sessões' })
-  @ApiOkResponse({ type: [Sessao] })
-  findAll(): Promise<Sessao[]> {
-    return this.sessaoService.findAll();
+  @ApiOkResponse({
+    schema: {
+      example: {
+        content: [{
+          titulo: { type: 'string', example: 'Patterns em Node' },
+          descricao: { type: 'string', example: 'Design patterns aplicados em backend.' },
+          duracao : { type: 'number', description: 'Duração da palestra em horas', example: 2 },
+          dataHora: { type: 'string', format: 'date-time', example: '2023-05-10T11:00:00Z' },
+        }],
+        meta: {
+          totalItems: 30,
+          itemCount: 20,
+          totalPages: 2,
+          currentPage: 1
+        }
+      }
+    }
+  })
+  @ApiQuery({ name: 'page', type: Number, required: false, example: 1, description: 'Número da página (padrão: 1)' })
+  @ApiQuery({ name: 'limit', type: Number, required: false, example: 20, description: 'Número de itens por página (padrão: 20)' })
+  @ApiQuery({ name: 'sort', type: String, required: false, example: '', description: 'Ordenação da lista (ex: titulo)' })
+  findAll(
+    @Query('page') page = 1,
+    @Query('limit') limit = 20,
+    @Query('sort') sort?: string,
+  ) {
+    return this.sessaoService.findAllPaginated({ page, limit, sort });
   }
+
 
   @Get(':id')
   @ApiOperation({ summary: 'Obter sessão por ID' })
@@ -55,9 +80,37 @@ export class SessaoController {
   }
 
   @Get(':id/participants')
-  @ApiOperation({ summary: 'Listar participantes de uma sessão' })
-  @ApiOkResponse({ type: [Usuario] })
-  findParticipants(@Param('id', ParseIntPipe) id: number): Promise<Usuario[]> {
-    return this.inscrService.findParticipantsBySession(id);
+  @ApiOperation({ summary: 'Listar participantes de uma sessão com paginação' })
+  @ApiOkResponse({
+    schema: {
+      example: {
+        content: [
+          {
+            id: 0,
+            dateCreated: "2023-01-01T12:00:00Z",
+            lastUpdated: "2023-01-02T12:00:00Z",
+            nome: "Gustavo Cortez",
+            email: "gustavo@example.com"
+          }
+        ],
+        meta: {
+          totalItems: 30,
+          itemCount: 20,
+          totalPages: 2,
+          currentPage: 1
+        }
+      }
+    }
+  })
+  @ApiQuery({ name: 'page', type: Number, required: false, example: 1, description: 'Número da página (padrão: 1)' })
+  @ApiQuery({ name: 'limit', type: Number, required: false, example: 20, description: 'Número de itens por página (padrão: 20)' })
+  @ApiQuery({ name: 'sort', type: String, required: false, example: '', description: 'Ordenação da lista (ex: nome)' })
+  findParticipants(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('page') page = 1,
+    @Query('limit') limit = 20,
+    @Query('sort') sort?: string,
+  ) {
+    return this.inscrService.findParticipantsBySessionPaginated(id, { page, limit, sort });
   }
 }

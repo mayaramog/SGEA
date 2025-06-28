@@ -5,6 +5,7 @@ import { Certificado } from '../certificado/certificado.entity';
 import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
 import { Usuario } from '../usuario/usuario.entity';
 import { BaseEntity } from '../entidade-base/base.entity';
+import { EventoStatus } from './evento.status.enum';
 
 @Entity()
 export class Evento extends BaseEntity {
@@ -20,6 +21,10 @@ export class Evento extends BaseEntity {
   @ApiProperty({ description: 'Data de início do evento', example: '2023-10-01T10:00:00Z' })
   @Column({ type: 'timestamp' })
   data: Date;
+
+  @ApiProperty({ description: 'Status do Evento', enum: EventoStatus })
+  @Column({ type: 'enum', enum: EventoStatus })
+  status: string;
 
   @ApiProperty({ description: 'Localização do evento', example: 'São Paulo, SP' })
   @Column({ nullable: true })

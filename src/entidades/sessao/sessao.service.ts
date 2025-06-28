@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Sessao } from './sessao.entity';
@@ -24,8 +24,37 @@ export class SessaoService {
     private readonly inscrService: InscricaoService,
   ) {}
 
-  async findAll(): Promise<Sessao[]> {
-    return this.sessaoRepo.find({ relations: ['evento'] });
+  async findAllPaginated({
+    page = 1,
+    limit = 20,
+    sort,
+  }: { page?: number; limit?: number; sort?: string }) {
+    const skip = (page - 1) * limit;
+
+    if (sort) {
+      const validColumns = this.sessaoRepo.metadata.columns.map(col => col.propertyName);
+      if (!validColumns.includes(sort)) {
+        throw new BadRequestException(`Campo de ordenação '${sort}' inválido.`);
+      }
+    }
+
+    const [content, total] = await this.sessaoRepo.findAndCount({
+      take: limit,
+      skip,
+      order: sort ? { [sort]: 'ASC' } : {},
+    });
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      content,
+      meta: {
+        totalItems: total,
+        itemCount: content.length,
+        totalPages,
+        currentPage: Number(page),
+      },
+    };
   }
 
   async findOne(id: number): Promise<Sessao> {
@@ -34,12 +63,40 @@ export class SessaoService {
     return sessao;
   }
 
-  async findByEvento(eventoId: number): Promise<Sessao[]> {
-    return this.sessaoRepo.find({
+  async findByEventoPaginated(
+    eventoId: number,
+    { page = 1, limit = 20, sort }: { page?: number; limit?: number; sort?: string }
+  ) {
+    const skip = (page - 1) * limit;
+
+    if (sort) {
+      const validColumns = this.sessaoRepo.metadata.columns.map(col => col.propertyName);
+      if (!validColumns.includes(sort)) {
+        throw new BadRequestException(`Campo de ordenação '${sort}' inválido.`);
+      }
+    }
+
+    const [content, total] = await this.sessaoRepo.findAndCount({
       where: { evento: { id: eventoId } },
-      relations: ['evento'],
+      relations: ['evento'], 
+      take: limit,
+      skip,
+      order: sort ? { [sort]: 'ASC' } : {},
     });
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      content,
+      meta: {
+        totalItems: total,
+        itemCount: content.length,
+        totalPages,
+        currentPage: Number(page),
+      },
+    };
   }
+
 
   async create(data: Partial<Sessao> & { eventoId: number; speakerId?: number }): Promise<Sessao> {
     const { eventoId, tipo, speakerId, ...rest } = data;
