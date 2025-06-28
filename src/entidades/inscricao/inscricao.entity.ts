@@ -4,7 +4,8 @@ import { Evento } from '../evento/evento.entity';
 import { Sessao } from '../sessao/sessao.entity';
 import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
 import { BaseEntity } from '../entidade-base/base.entity';
-import { InscricaoTipo } from './inscricao.enum';
+import { InscricaoStatus } from './inscricao.status.enum';
+import { InscricaoTipo } from './inscricao.tipo.enum';
 
 @Entity()
 export class Inscricao extends BaseEntity {
@@ -13,9 +14,13 @@ export class Inscricao extends BaseEntity {
     @Column({ type: 'timestamp' })
     dataInscricao: Date;
 
+    @ApiProperty({ description: 'Status de inscrição', enum: InscricaoStatus })
+    @Column({ type: 'enum', enum: InscricaoStatus })
+    status: string;
+
     @ApiProperty({ description: 'Tipo de inscrição', enum: InscricaoTipo })
     @Column({ type: 'enum', enum: InscricaoTipo })
-    status: string;
+    tipo: string;
 
     @ApiHideProperty()
     @ManyToOne(() => Usuario, u => u.inscricoes)

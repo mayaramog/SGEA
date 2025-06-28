@@ -8,6 +8,8 @@ import { Sessao } from '../sessao/sessao.entity'; // novo
 import { CreateInscricaoDto } from './dto/create-inscricao.dto';
 import { UpdateInscricaoDto } from './dto/update-inscricao.dto';
 import { SessaoTipo } from '../sessao/sessao.enum'; // para filtro de tipo
+import { InscricaoStatus } from './inscricao.status.enum';
+import { InscricaoTipo } from './inscricao.tipo.enum';
 
 @Injectable()
 export class InscricaoService {
@@ -41,7 +43,8 @@ export class InscricaoService {
             usuario: user,
             evento: event,
             dataInscricao: new Date(),
-            status: 'CONFIRMADA',
+            tipo: InscricaoTipo.Evento,
+            status: InscricaoStatus.Confirmada,
         });
         const savedMain = await this.inscrRepo.save(main);
         const autoList = await this.inscrRepo.manager
@@ -62,7 +65,8 @@ export class InscricaoService {
                 evento: event,
                 sessao: s,
                 dataInscricao: new Date(),
-                status: 'CONFIRMADA',
+                tipo: InscricaoTipo.Sessao,
+                status: InscricaoStatus.Confirmada,
                 }),
             );
         }
@@ -96,18 +100,21 @@ export class InscricaoService {
         const qtd = await this.inscrRepo.count({ where: { sessao: { id: sessaoId } } });
         if (qtd >= (sess.capacidadeMaxima ?? Infinity))
         throw new ConflictException('Não há vagas na sessão');
+
         // checa duplicata
         const dup = await this.inscrRepo.findOne({
             where: { usuario: { id: main.usuario.id }, sessao: { id: sessaoId } },
         });
         if (dup) throw new ConflictException('Já inscrito nesta sessão');
+
         // cria
         const ins = this.inscrRepo.create({
             usuario: main.usuario,
             evento: main.evento,
             sessao: sess,
             dataInscricao: new Date(),
-            status: 'CONFIRMADA',
+            tipo: InscricaoTipo.Sessao,
+            status: InscricaoStatus.Confirmada,
         });
         return this.inscrRepo.save(ins);
     }
