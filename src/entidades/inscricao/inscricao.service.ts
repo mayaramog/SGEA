@@ -119,12 +119,45 @@ export class InscricaoService {
         return this.inscrRepo.save(ins);
     }
 
-    async findParticipantsByEvent(eventoId: number): Promise<Usuario[]> {
-        const list = await this.inscrRepo.find({
-        where: { evento: { id: eventoId }, sessao: IsNull() },
-        relations: ['usuario'],
-        });
-        return list.map(i => i.usuario);
+    async findParticipantsByEventPaginated(
+    eventoId: number,
+    { page = 1, limit = 20, sort }: { page?: number; limit?: number; sort?: string }
+    ) {
+        const skip = (page - 1) * limit;
+
+        if (sort) {
+            const validColumns = this.userRepo.metadata.columns.map(col => col.propertyName);
+            if (!validColumns.includes(sort)) {
+            throw new BadRequestException(`Campo de ordenação '${sort}' inválido.`);
+            }
+        }
+
+        const query = this.userRepo
+            .createQueryBuilder('usuario')
+            .innerJoin('usuario.inscricoes', 'inscricao')
+            .innerJoin('inscricao.evento', 'evento')
+            .where('evento.id = :eventoId', { eventoId })
+            .andWhere('inscricao.sessaoId IS NULL');
+
+        if (sort) {
+            query.orderBy(`usuario.${sort}`, 'ASC');
+        }
+
+        query.skip(skip).take(limit);
+
+        const [content, total] = await query.getManyAndCount();
+
+        const totalPages = Math.ceil(total / limit);
+
+        return {
+            content,
+            meta: {
+            totalItems: total,
+            itemCount: content.length,
+            totalPages,
+            currentPage: Number(page),
+            },
+        };
     }
 
     async findParticipantByEvent(eventoId: number, usuarioId: number): Promise<Usuario> {
