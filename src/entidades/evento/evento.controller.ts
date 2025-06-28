@@ -125,9 +125,37 @@ export class EventoController {
 
   @Get(':id/participants')
   @ApiOperation({ summary: 'Listar participantes de um evento' })
-  @ApiOkResponse({ type: [Usuario] })
-  findParticipants(@Param('id', ParseIntPipe) id: number): Promise<Usuario[]> {
-      return this.inscrService.findParticipantsByEvent(id);
+  @ApiOkResponse({
+    schema: {
+      example: {
+        content: [
+          {
+            id: 0,
+            dateCreated: "2023-01-01T12:00:00Z",
+            lastUpdated: "2023-01-02T12:00:00Z",
+            nome: "Gustavo Cortez",
+            email: "gustavo@example.com"
+          }
+        ],
+        meta: {
+          totalItems: 15,
+          itemCount: 15,
+          totalPages: 1,
+          currentPage: 1
+        }
+      }
+    }
+  })
+  @ApiQuery({ name: 'page', type: Number, required: false, example: 1, description: 'Número da página (padrão: 1)' })
+  @ApiQuery({ name: 'limit', type: Number, required: false, example: 20, description: 'Número de itens por página (padrão: 20)' })
+  @ApiQuery({ name: 'sort', type: String, required: false, example: '', description: 'Ordenação da lista (ex: nome)' })
+  findParticipants(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('page') page = 1,
+    @Query('limit') limit = 20,
+    @Query('sort') sort?: string,
+  ) {
+    return this.inscrService.findParticipantsByEventPaginated(id, { page, limit, sort });
   }
 
   @Put(':id')

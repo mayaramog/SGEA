@@ -19,10 +19,18 @@ export class SessaoController {
     schema: {
       example: {
         content: [{
-          titulo: { type: 'string', example: 'Patterns em Node' },
-          descricao: { type: 'string', example: 'Design patterns aplicados em backend.' },
-          duracao : { type: 'number', description: 'Duração da palestra em horas', example: 2 },
-          dataHora: { type: 'string', format: 'date-time', example: '2023-05-10T11:00:00Z' },
+          id: 0,
+          dateCreated: "2023-01-01T12:00:00Z",
+          lastUpdated: "2023-01-02T12:00:00Z",
+          titulo: "Introdução ao NestJS",
+          descricao: "Uma visão geral do framework, minicurso lecionado pelo especialista Gustavo Cortez de Paula",
+          duracao: 40,
+          tipo: "minicurso",
+          speakers: [
+            "string"
+          ],
+          capacidadeMaxima: 30,
+          inscricaoAutomatica: true
         }],
         meta: {
           totalItems: 30,
@@ -80,7 +88,7 @@ export class SessaoController {
   }
 
   @Get(':id/participants')
-  @ApiOperation({ summary: 'Listar participantes de uma sessão com paginação' })
+  @ApiOperation({ summary: 'Listar participantes de uma sessão' })
   @ApiOkResponse({
     schema: {
       example: {
