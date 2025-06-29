@@ -4,6 +4,8 @@ import { SessaoService } from './sessao.service';
 import { InscricaoService } from '../inscricao/inscricao.service'; // novo
 import { Sessao } from './sessao.entity';
 import { Usuario } from '../usuario/usuario.entity'; // para retorno
+import { CreateMinicursoDto } from './minicurso/dtos/create-minicurso.dto';
+import { CreatePalestraDto } from './palestra/dtos/create-palestra.dto';
 
 @ApiTags('sessions')
 @Controller('sessions')
@@ -72,11 +74,11 @@ export class SessaoController {
           duracao : { type: 'number', description: 'Duração da palestra em horas', example: 2 },
           dataHora: { type: 'string', format: 'date-time', example: '2023-05-10T11:00:00Z' },
       },
-      required: ['titulo', 'dataHora', 'eventoId'],
+      required: ['titulo', 'dataHora', 'duracao'],
       }
   })
   @ApiOkResponse({type: Sessao})
-  update(@Param('id', ParseIntPipe) id: number, @Body() data: Partial<Sessao>): Promise<Sessao> {
+  update(@Param('id', ParseIntPipe) id: number, @Body() data: CreatePalestraDto): Promise<Sessao> {
     return this.sessaoService.update(id, data);
   }
   

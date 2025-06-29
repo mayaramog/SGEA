@@ -3,6 +3,7 @@ import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiBody, ApiC
 import { SessaoService } from '../sessao.service';
 import { Palestra } from './palestra.entity';
 import { SessaoTipo } from '../sessao.enum';
+import { CreatePalestraDto } from './dtos/create-palestra.dto';
 
 @ApiTags('sessions')
 @Controller('events/:id/sessions/lecture')
@@ -23,14 +24,14 @@ export class PalestraController {
             speakerId: { type: 'number', example: 1 },
             inscricaoAutomatica: { type: 'boolean', example: true, default: true, nullable: false },
             },
-            required: ['titulo', 'dataHora', 'speakerId', 'inscricaoAutomatica'],
+            required: ['titulo', 'dataHora', 'speakerId', 'inscricaoAutomatica', 'duracao'],
         }
     })
     @ApiCreatedResponse({ type: Palestra })
     create(
         @Param('id', ParseIntPipe) id: number,
         @Body()
-        dto: Partial<Palestra> & {speakerId: number },
+        dto: CreatePalestraDto,
     ): Promise<Palestra> {
         return this.sessaoService.create({ ...dto, tipo: SessaoTipo.Palestra, eventoId: id});
     }

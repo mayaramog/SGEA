@@ -3,6 +3,7 @@ import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiBody, ApiC
 import { SessaoService } from '../sessao.service';
 import { Minicurso } from './minicurso.entity';
 import { SessaoTipo } from '../sessao.enum';
+import { CreateMinicursoDto } from './dtos/create-minicurso.dto';
 
 @ApiTags('sessions')
 @Controller('events/:id/sessions/workshop')
@@ -24,14 +25,14 @@ export class MinicursoController {
             speakerId: { type: 'number', example: 1 },
             inscricaoAutomatica: { type: 'boolean', example: true, default: true, nullable: false },
         },
-        required: ['titulo', 'dataHora', 'capacidadeMaxima', 'speakerId', 'inscricaoAutomatica'],
+        required: ['titulo', 'dataHora', 'capacidadeMaxima', 'speakerId', 'inscricaoAutomatica', 'duracao'],
         },
     })
     @ApiCreatedResponse({ type: Minicurso })
     create(
         @Param('id', ParseIntPipe) id: number,
         @Body()
-        dto: Partial<Minicurso> & { speakerId: number },
+        dto: CreateMinicursoDto,
     ): Promise<Minicurso> {
         return this.sessaoService.create({ ...dto, tipo: SessaoTipo.Minicurso, eventoId: id });
     }

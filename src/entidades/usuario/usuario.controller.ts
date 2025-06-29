@@ -12,6 +12,7 @@ import {
 import { UsuarioService } from './usuario.service';
 import { Usuario } from './usuario.entity';
 import { BaseUsuarioController } from './base-usuario.controller';
+import { CreateUsuarioDto } from './dto/create-usuario.dto';
 
 @ApiTags('users')
 @Controller('users')
@@ -37,7 +38,7 @@ export class UsuarioController extends BaseUsuarioController<UsuarioService> {
             }
         })
     @ApiCreatedResponse({ type: Usuario })
-    create(@Body() dto: Partial<Usuario>): Promise<Usuario> {
+    create(@Body() dto: CreateUsuarioDto): Promise<Usuario> {
         return this.service.create(dto);
     }
 
@@ -89,6 +90,9 @@ export class UsuarioController extends BaseUsuarioController<UsuarioService> {
             properties: {
                 nome: { type: 'string', example: 'Gustavo Cortez' },
                 email: { type: 'string', format: 'email', example: 'gustavo@example.com' },
+                nivelAcesso: { type: 'string', example: 'admin' },
+                curriculoLattes: { type: 'string', example: 'http://lattes.cnpq.br/123456789' },
+                dataInscricao: { type: 'string', format: 'date-time', example: '2023-05-01T10:00:00Z' },
             },
             required: ['nome', 'email'],
         }
@@ -96,10 +100,9 @@ export class UsuarioController extends BaseUsuarioController<UsuarioService> {
     @ApiOkResponse({ type: Usuario })
     update(
         @Param('id') id: number,
-        @Body() dto: Partial<Usuario>,
+        @Body() dto: CreateUsuarioDto,
     ): Promise<Usuario> {
-        const data: Partial<Usuario> = { ...dto};
-        return this.service.update(+id, data);
+        return this.service.update(+id, dto);
     }
 
     @Delete(':id')
