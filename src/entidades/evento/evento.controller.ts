@@ -3,7 +3,7 @@ import { EventoService } from './evento.service';
 import { CreateEventoDto } from './dto/create-evento.dto';
 import { UpdateEventoDto } from './dto/update-evento.dto';
 import { Evento } from './evento.entity';
-import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes, ApiQuery, getSchemaPath } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes, ApiQuery, getSchemaPath, ApiBadRequestResponse } from '@nestjs/swagger';
 import { SessaoService } from '../sessao/sessao.service';
 import { InscricaoService } from '../inscricao/inscricao.service';
 import { Sessao } from '../sessao/sessao.entity';
@@ -65,6 +65,19 @@ export class EventoController {
       }
     }
   })
+  @ApiBadRequestResponse({
+    description: 'Erro de campo não existente',
+    schema: {
+        example: {
+        statusCode: 400,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/events?sort=asdasda',
+        method: 'GET',
+        errorName: 'BadRequestException',
+        message: 'Campo de ordenação sort inválido.'
+        },
+  },
+  })
   @ApiQuery({ name: 'page', type: 'number', required: false, example: 1, description: 'Número da página (padrão: 1)' })
   @ApiQuery({ name: 'limit', type: 'number', required: false, example: 20, description: 'Número de itens por página (padrão: 20)' })
   @ApiQuery({ name: 'sort', type: 'string', required: false, example: '', description: 'Ordenação da lista (ex: nome)' })
@@ -111,6 +124,19 @@ export class EventoController {
       }
     }
   })
+  @ApiBadRequestResponse({
+    description: 'Erro de campo não existente',
+    schema: {
+        example: {
+        statusCode: 400,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/events/1/sessions?sort=asdasda',
+        method: 'GET',
+        errorName: 'BadRequestException',
+        message: 'Campo de ordenação sort inválido.'
+        },
+  },
+  })
   @ApiQuery({ name: 'page', type: 'number', required: false, example: 1, description: 'Número da página (padrão: 1)' })
   @ApiQuery({ name: 'limit', type: 'number', required: false, example: 20, description: 'Número de sessões por página (padrão: 20)' })
   @ApiQuery({ name: 'sort', type: 'string', required: false, example: '', description: 'Ordenação da lista (ex: titulo)' })
@@ -145,6 +171,19 @@ export class EventoController {
         }
       }
     }
+  })
+  @ApiBadRequestResponse({
+    description: 'Erro de campo não existente',
+    schema: {
+        example: {
+        statusCode: 400,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/events/1/participants?sort=asdasda',
+        method: 'GET',
+        errorName: 'BadRequestException',
+        message: 'Campo de ordenação sort inválido.'
+        },
+  },
   })
   @ApiQuery({ name: 'page', type: Number, required: false, example: 1, description: 'Número da página (padrão: 1)' })
   @ApiQuery({ name: 'limit', type: Number, required: false, example: 20, description: 'Número de itens por página (padrão: 20)' })

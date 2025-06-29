@@ -4,6 +4,8 @@ import {
 import {
     ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse,
     ApiNoContentResponse, ApiBody, ApiConsumes,
+    ApiConflictResponse,
+    ApiBadRequestResponse,
 } from '@nestjs/swagger';
 import { InscricaoService } from './inscricao.service';
 import { CreateInscricaoDto } from './dto/create-inscricao.dto';
@@ -28,6 +30,24 @@ export class InscricaoController {
         },
     })
     @ApiCreatedResponse({ type: Inscricao })
+    @ApiConflictResponse({
+    description: 'Conflito ao tentar realizar a inscrição',
+    schema: {
+        example: {
+        statusCode: 409,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/enrollments',
+        method: 'POST',
+        errorName: 'ConflictException',
+        message: 'Possíveis mensagens: [...]',
+        possibleMessages: [
+            'Usuário já inscrito neste evento',
+            'Não há vagas disponíveis no evento',
+            'Você não pode ser inscrito na sessão automática "${s.titulo}" pois ela já atingiu a capacidade máxima.'
+        ]
+        },
+    },
+    })
     create(@Body() dto: CreateInscricaoDto): Promise<Inscricao> {
         return this.inscrService.create(dto);
     }
@@ -37,6 +57,23 @@ export class InscricaoController {
     @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
     @ApiBody({ schema: { type: 'object', properties: { sessaoId: { type: 'number', description: 'Id da sessão para inscrição' }}, required: ['sessaoId'] } })
     @ApiCreatedResponse({ type: Inscricao })
+    @ApiConflictResponse({
+    description: 'Conflito ao tentar inscrever o usuário na sessão',
+    schema: {
+        example: {
+        statusCode: 409,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/enrollments/1/workshops',
+        method: 'POST',
+        errorName: 'ConflictException',
+        message: 'Possíveis mensagens: [...]', 
+        possibleMessages: [
+            'Não há vagas na sessão',
+            'Já inscrito nesta sessão'
+        ]
+        }
+    }
+    })
     selectSession(
         @Param('id', ParseIntPipe) id: number,
         @Body('sessaoId') sessaoId: number,
@@ -47,6 +84,19 @@ export class InscricaoController {
     @Delete(':id')
     @ApiOperation({ summary: 'Cancelar inscrição do participante no evento' })
     @ApiNoContentResponse()
+    @ApiBadRequestResponse({
+    description: 'Inscrição selecionada é uma sessão de evento',
+    schema: {
+        example: {
+        statusCode: 400,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/enrollments/1',
+        method: 'DELETE',
+        errorName: 'BadRequestException',
+        message: 'Inscrição selecionada é uma sessão de evento'
+        },
+    },
+    })
     @HttpCode(204)
     remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
         return this.inscrService.remove(id);
@@ -55,6 +105,23 @@ export class InscricaoController {
     @Delete(':id/workshops')
     @ApiOperation({ summary: 'Cancelar inscrição do participante em uma sessão opcional' })
     @ApiNoContentResponse()
+    @ApiBadRequestResponse({
+    description: 'Requisição inválida ao remover inscrição de sessão',
+    schema: {
+        example: {
+        statusCode: 400,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/enrollments/1/workshops',
+        method: 'DELETE',
+        errorName: 'BadRequestException',
+        message: 'Possíveis mensagens: [...]',
+        possibleMessages: [
+            'Inscrição selecionada é obrigatória',
+            'Inscrição selecionada é de um evento'
+        ]
+        }
+    }
+    })
     @HttpCode(204)
     removeSessao(@Param('id', ParseIntPipe) id: number): Promise<void> {
         return this.inscrService.removeSessao(id);
