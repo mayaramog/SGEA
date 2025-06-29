@@ -4,8 +4,6 @@ import { SessaoService } from './sessao.service';
 import { InscricaoService } from '../inscricao/inscricao.service'; // novo
 import { Sessao } from './sessao.entity';
 import { Usuario } from '../usuario/usuario.entity'; // para retorno
-import { CreateMinicursoDto } from './minicurso/dtos/create-minicurso.dto';
-import { CreatePalestraDto } from './palestra/dtos/create-palestra.dto';
 
 @ApiTags('sessions')
 @Controller('sessions')
@@ -78,7 +76,7 @@ export class SessaoController {
       }
   })
   @ApiOkResponse({type: Sessao})
-  update(@Param('id', ParseIntPipe) id: number, @Body() data: CreatePalestraDto): Promise<Sessao> {
+  update(@Param('id', ParseIntPipe) id: number, @Body() data: Partial<Sessao>): Promise<Sessao> {
     return this.sessaoService.update(id, data);
   }
   

@@ -3,7 +3,6 @@ import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiBody, ApiC
 import { SessaoService } from '../sessao.service';
 import { Palestra } from './palestra.entity';
 import { SessaoTipo } from '../sessao.enum';
-import { CreatePalestraDto } from './dtos/create-palestra.dto';
 
 @ApiTags('sessions')
 @Controller('events/:id/sessions/lecture')

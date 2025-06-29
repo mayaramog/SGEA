@@ -3,7 +3,6 @@ import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiBody, ApiC
 import { SessaoService } from '../sessao.service';
 import { Minicurso } from './minicurso.entity';
 import { SessaoTipo } from '../sessao.enum';
-import { CreateMinicursoDto } from './dtos/create-minicurso.dto';
 
 @ApiTags('sessions')
 @Controller('events/:id/sessions/workshop')
