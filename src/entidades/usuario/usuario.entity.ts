@@ -25,6 +25,18 @@ export abstract class Usuario extends BaseEntity {
     @Column({ unique: true })
     email: string;
 
+    @ApiProperty({ description: 'Nível de acesso do usuário', example: 'admin', required: false })
+    @Column({ nullable: true })
+    nivelAcesso?: string;
+
+    @ApiProperty({ description: 'Link do Currículo Lattes', example: 'http://lattes.cnpq.br/123456789', required: false })
+    @Column({ nullable: true })
+    curriculoLattes?: string;
+
+    @ApiProperty({ description: 'Data de inscrição do usuário', example: '2023-05-01T10:00:00Z', required: false })
+    @Column({ type: 'timestamp', nullable: true })
+    dataInscricao?: string;
+
     @ApiHideProperty()
     @OneToMany(() => Inscricao, i => i.usuario)
     inscricoes: Inscricao[];

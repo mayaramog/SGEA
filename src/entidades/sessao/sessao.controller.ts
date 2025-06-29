@@ -72,7 +72,7 @@ export class SessaoController {
           duracao : { type: 'number', description: 'Duração da palestra em horas', example: 2 },
           dataHora: { type: 'string', format: 'date-time', example: '2023-05-10T11:00:00Z' },
       },
-      required: ['titulo', 'dataHora', 'eventoId'],
+      required: ['titulo', 'dataHora', 'duracao'],
       }
   })
   @ApiOkResponse({type: Sessao})

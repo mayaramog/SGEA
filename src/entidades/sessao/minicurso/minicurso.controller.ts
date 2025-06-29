@@ -24,14 +24,14 @@ export class MinicursoController {
             speakerId: { type: 'number', example: 1 },
             inscricaoAutomatica: { type: 'boolean', example: true, default: true, nullable: false },
         },
-        required: ['titulo', 'dataHora', 'capacidadeMaxima', 'speakerId', 'inscricaoAutomatica'],
+        required: ['titulo', 'dataHora', 'capacidadeMaxima', 'speakerId', 'inscricaoAutomatica', 'duracao'],
         },
     })
     @ApiCreatedResponse({ type: Minicurso })
     create(
         @Param('id', ParseIntPipe) id: number,
         @Body()
-        dto: Partial<Minicurso> & { speakerId: number },
+        dto: Partial<Minicurso>,
     ): Promise<Minicurso> {
         return this.sessaoService.create({ ...dto, tipo: SessaoTipo.Minicurso, eventoId: id });
     }
