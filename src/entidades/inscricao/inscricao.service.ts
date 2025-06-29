@@ -252,8 +252,40 @@ export class InscricaoService {
     }
 
     async remove(id: number): Promise<void> {
-        const res = await this.inscrRepo.delete(id);
-        if (!res.affected) throw new NotFoundException('Inscrição não encontrada');
+        const inscricao = await this.inscrRepo.findOne({
+        where: { id },
+        relations: ['usuario', 'evento'],
+        });
+        if (!inscricao) throw new NotFoundException('Inscrição não encontrada');
+
+        if (inscricao.tipo === InscricaoTipo.Sessao) {
+            throw new BadRequestException('Inscrição selecionada é uma sessão de evento');
+        }
+        await this.inscrRepo.delete({
+            tipo: InscricaoTipo.Sessao,
+            evento: inscricao.evento,
+            usuario: inscricao.usuario,
+        });
+
+        await this.inscrRepo.delete(id);
+    }
+
+    async removeSessao(id: number): Promise<void> {
+        const inscricao = await this.inscrRepo.findOne({
+        where: { id },
+        relations: ['usuario', 'evento', 'sessao'],
+        });
+        if (!inscricao) throw new NotFoundException('Inscrição não encontrada');
+
+        if (inscricao.tipo === InscricaoTipo.Evento) {
+            throw new BadRequestException('Inscrição selecionada é de um evento');
+        }
+        const sessao = await this.sessaoRepo.findOne({ where: { id: inscricao.sessao?.id }});
+        if(!sessao) throw new NotFoundException('A Sessão não existe');
+        if(sessao.inscricaoAutomatica == true){
+            throw new BadRequestException('Inscrição selecionada é obrigatória');
+        }
+        await this.inscrRepo.delete(id);
     }
 
     async findMainEnrollments(eventoId: number): Promise<Inscricao[]> {

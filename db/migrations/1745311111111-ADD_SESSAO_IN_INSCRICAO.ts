@@ -7,7 +7,7 @@ export class ADDSESSAOINSCRICAO1745311111111 implements MigrationInterface {
         await queryRunner.query(`
         ALTER TABLE "inscricao"
         ADD CONSTRAINT "FK_inscricao_sessao"
-        FOREIGN KEY ("sessaoId") REFERENCES "sessao"("id")
+        FOREIGN KEY ("sessaoId") REFERENCES "sessao"("id") ON DELETE CASCADE
         `);
     }
 
