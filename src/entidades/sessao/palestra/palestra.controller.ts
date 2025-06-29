@@ -31,7 +31,7 @@ export class PalestraController {
     create(
         @Param('id', ParseIntPipe) id: number,
         @Body()
-        dto: CreatePalestraDto,
+        dto: Partial<Palestra>,
     ): Promise<Palestra> {
         return this.sessaoService.create({ ...dto, tipo: SessaoTipo.Palestra, eventoId: id});
     }

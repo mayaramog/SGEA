@@ -32,7 +32,7 @@ export class MinicursoController {
     create(
         @Param('id', ParseIntPipe) id: number,
         @Body()
-        dto: CreateMinicursoDto,
+        dto: Partial<Minicurso>,
     ): Promise<Minicurso> {
         return this.sessaoService.create({ ...dto, tipo: SessaoTipo.Minicurso, eventoId: id });
     }

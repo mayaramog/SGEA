@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsString,
   IsNotEmpty,
@@ -46,10 +47,13 @@ export class CreateMinicursoDto {
 
   @ApiProperty({
     example: true,
-    default: true,
     description: 'Se a inscrição deve ser automática',
   })
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    if (value === 'false' || value === false) return false;
+    return value;
+  })
   @IsBoolean()
-  @IsOptional()
   inscricaoAutomatica: boolean;
 }
