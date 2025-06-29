@@ -68,6 +68,11 @@ export class UsuarioService {
     }
 
     async update(id: number, data: Partial<Usuario>): Promise<Usuario> {
+        const existing = await this.usuarioRepo.findOne({ where: { email: data.email } });
+
+        if (existing && existing.id != id) {
+            throw new BadRequestException(`Já existe um usuário cadastrado com o e-mail: ${data.email}`);
+        }
         await this.usuarioRepo.update(id, data);
         return this.findOne(id);
     }

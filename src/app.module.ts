@@ -8,6 +8,8 @@ import { SessaoModule } from './entidades/sessao/sessao.module';
 import { InscricaoModule } from './entidades/inscricao/inscricao.module';
 import { CertificadoModule } from './entidades/certificado/certificado.module';
 import { AuthModule } from './auth/auth.module';
+import { APP_FILTER } from '@nestjs/core';
+import { HttpExceptionFilter } from './shared/filters/http-exception.filter';
 
 @Module({
   imports: [
@@ -36,6 +38,6 @@ import { AuthModule } from './auth/auth.module';
     AuthModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [{ provide: APP_FILTER, useClass: HttpExceptionFilter }],
 })
 export class AppModule {}

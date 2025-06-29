@@ -30,14 +30,14 @@ export class PalestraController {
             speakerId: { type: 'number', example: 1 },
             inscricaoAutomatica: { type: 'boolean', example: true, default: true, nullable: false },
             },
-            required: ['titulo', 'dataHora', 'speakerId', 'inscricaoAutomatica'],
+            required: ['titulo', 'dataHora', 'speakerId', 'inscricaoAutomatica', 'duracao'],
         }
     })
     @ApiCreatedResponse({ type: Palestra })
     create(
         @Param('id', ParseIntPipe) id: number,
         @Body()
-        dto: Partial<Palestra> & {speakerId: number },
+        dto: Partial<Palestra>,
     ): Promise<Palestra> {
         return this.sessaoService.create({ ...dto, tipo: SessaoTipo.Palestra, eventoId: id});
     }

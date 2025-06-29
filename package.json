@@ -37,6 +37,8 @@
     "@nestjs/typeorm": "^11.0.0",
     "@types/puppeteer": "^5.4.7",
     "bcrypt": "^6.0.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
     "dotenv": "^16.5.0",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
