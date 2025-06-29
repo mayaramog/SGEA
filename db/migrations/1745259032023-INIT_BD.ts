@@ -12,6 +12,7 @@ export class INITBD1745259032023 implements MigrationInterface {
             "tipo" character varying NOT NULL,
             "capacidadeMaxima" integer,
             "type" character varying NOT NULL,
+            "palestranteId" integer,
             "eventoId" integer,
             "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
             "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
@@ -48,7 +49,6 @@ export class INITBD1745259032023 implements MigrationInterface {
             "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
             CONSTRAINT "PK_ceb2e9607555230aee6aff546b0" PRIMARY KEY ("id")
         )`);
-
         await queryRunner.query(`
             DO $$
             BEGIN
@@ -84,38 +84,65 @@ export class INITBD1745259032023 implements MigrationInterface {
             CONSTRAINT "PK_a56c58e5cabaa04fb2c98d2d7e2" PRIMARY KEY ("id")
         )`);
 
-        await queryRunner.query(`ALTER TABLE "sessao" ADD CONSTRAINT "FK_1ab0792e40624c46bd2567f45c5" FOREIGN KEY ("eventoId") REFERENCES "evento"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "certificado" ADD CONSTRAINT "FK_158e6df3b37a808af734d9b553b" FOREIGN KEY ("usuarioId") REFERENCES "usuario"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "certificado" ADD CONSTRAINT "FK_0acf6046fbcaf52f42391ef6546" FOREIGN KEY ("eventoId") REFERENCES "evento"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "evento" ADD CONSTRAINT "FK_f842ab6e9797c35694dcfa07bd4" FOREIGN KEY ("organizadorId") REFERENCES "usuario"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "inscricao" ADD CONSTRAINT "FK_1faadc388ec6d7f5053c16d5f98" FOREIGN KEY ("usuarioId") REFERENCES "usuario"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "inscricao" ADD CONSTRAINT "FK_db02c0db17c8cbe211d9f929dd9" FOREIGN KEY ("eventoId") REFERENCES "evento"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`
+        ALTER TABLE "sessao"
+        ADD CONSTRAINT "FK_sessao_palestrante"
+            FOREIGN KEY ("palestranteId") REFERENCES "usuario"("id") ON DELETE CASCADE,
+        ADD CONSTRAINT "FK_sessao_evento"
+            FOREIGN KEY ("eventoId") REFERENCES "evento"("id") ON DELETE CASCADE
+        `);
+
+        await queryRunner.query(`
+        ALTER TABLE "certificado"
+        ADD CONSTRAINT "FK_certificado_usuario"
+            FOREIGN KEY ("usuarioId") REFERENCES "usuario"("id") ON DELETE CASCADE,
+        ADD CONSTRAINT "FK_certificado_evento"
+            FOREIGN KEY ("eventoId") REFERENCES "evento"("id") ON DELETE CASCADE
+        `);
+
+        await queryRunner.query(`
+        ALTER TABLE "evento"
+        ADD CONSTRAINT "FK_evento_organizador"
+        FOREIGN KEY ("organizadorId") REFERENCES "usuario"("id") ON DELETE CASCADE
+        `);
+
+        await queryRunner.query(`
+        ALTER TABLE "inscricao"
+        ADD CONSTRAINT "FK_inscricao_usuario"
+            FOREIGN KEY ("usuarioId") REFERENCES "usuario"("id") ON DELETE CASCADE,
+        ADD CONSTRAINT "FK_inscricao_evento"
+            FOREIGN KEY ("eventoId") REFERENCES "evento"("id") ON DELETE CASCADE
+        `);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`ALTER TABLE "inscricao" DROP CONSTRAINT "FK_db02c0db17c8cbe211d9f929dd9"`);
-        await queryRunner.query(`ALTER TABLE "inscricao" DROP CONSTRAINT "FK_1faadc388ec6d7f5053c16d5f98"`);
-        await queryRunner.query(`ALTER TABLE "evento" DROP CONSTRAINT "FK_f842ab6e9797c35694dcfa07bd4"`);
-        await queryRunner.query(`ALTER TABLE "certificado" DROP CONSTRAINT "FK_0acf6046fbcaf52f42391ef6546"`);
-        await queryRunner.query(`ALTER TABLE "certificado" DROP CONSTRAINT "FK_158e6df3b37a808af734d9b553b"`);
-        await queryRunner.query(`ALTER TABLE "sessao" DROP CONSTRAINT "FK_1ab0792e40624c46bd2567f45c5"`);
+    await queryRunner.query(`ALTER TABLE "inscricao" DROP CONSTRAINT "FK_inscricao_evento"`);
+    await queryRunner.query(`ALTER TABLE "inscricao" DROP CONSTRAINT "FK_inscricao_usuario"`);
 
-        await queryRunner.query(`DROP INDEX "public"."IDX_7dd800c4bf0e3580c569a2dcf4"`);
-        await queryRunner.query(`DROP TABLE "usuario"`);
-        await queryRunner.query(`DROP TABLE "inscricao"`);
-        await queryRunner.query(`DROP TABLE "evento"`);
-        await queryRunner.query(`DROP TABLE "certificado"`);
-        await queryRunner.query(`DROP INDEX "public"."IDX_bf07d24ef1761f33dc31c10034"`);
-        await queryRunner.query(`DROP TABLE "sessao"`);
+    await queryRunner.query(`ALTER TABLE "evento" DROP CONSTRAINT "FK_evento_organizador"`);
 
-        await queryRunner.query(`
-            DO $$
-            BEGIN
-                IF EXISTS (SELECT 1 FROM pg_type WHERE typname = 'inscricao_status_enum') THEN
-                    DROP TYPE "inscricao_status_enum";
-                END IF;
-            END
-            $$;
-        `);
+    await queryRunner.query(`ALTER TABLE "certificado" DROP CONSTRAINT "FK_certificado_evento"`);
+    await queryRunner.query(`ALTER TABLE "certificado" DROP CONSTRAINT "FK_certificado_usuario"`);
+
+    await queryRunner.query(`ALTER TABLE "sessao" DROP CONSTRAINT "FK_sessao_evento"`);
+    await queryRunner.query(`ALTER TABLE "sessao" DROP CONSTRAINT "FK_sessao_palestrante"`);
+
+    await queryRunner.query(`DROP INDEX "public"."IDX_bf07d24ef1761f33dc31c10034"`);
+
+    await queryRunner.query(`DROP TABLE "usuario"`);
+    await queryRunner.query(`DROP TABLE "inscricao"`);
+    await queryRunner.query(`DROP TABLE "evento"`);
+    await queryRunner.query(`DROP TABLE "certificado"`);
+    await queryRunner.query(`DROP TABLE "sessao"`);
+
+    await queryRunner.query(`
+        DO $$
+        BEGIN
+        IF EXISTS (SELECT 1 FROM pg_type WHERE typname = 'inscricao_status_enum') THEN
+            DROP TYPE "inscricao_status_enum";
+        END IF;
+        END
+        $$;
+    `);
     }
 }

@@ -51,4 +51,12 @@ export class InscricaoController {
     remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
         return this.inscrService.remove(id);
     }
+    
+    @Delete(':id/workshops')
+    @ApiOperation({ summary: 'Cancelar inscrição do participante em uma sessão opcional' })
+    @ApiNoContentResponse()
+    @HttpCode(204)
+    removeSessao(@Param('id', ParseIntPipe) id: number): Promise<void> {
+        return this.inscrService.removeSessao(id);
+    }
 }
