@@ -1,4 +1,9 @@
-import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../auth/jwt/jwt-auth.guard';
+import { RolesGuard } from '../../auth/roles/roles.guard';
+import { Roles } from '../../auth/roles/roles.decorator';
+import { Role } from '../../auth/roles/roles.enum';
 import { EventoService } from './evento.service';
 import { CreateEventoDto } from './dto/create-evento.dto';
 import { UpdateEventoDto } from './dto/update-evento.dto';
@@ -9,6 +14,8 @@ import { InscricaoService } from '../inscricao/inscricao.service';
 import { Sessao } from '../sessao/sessao.entity';
 import { Usuario } from '../usuario/usuario.entity';
 
+@ApiBearerAuth('access-token')
+@UseGuards(JwtAuthGuard, RolesGuard)
 @ApiTags('events')
 @Controller('events')
 export class EventoController {
@@ -19,6 +26,8 @@ export class EventoController {
   ) {}
 
   @Post()
+  @UseGuards(RolesGuard)
+  @Roles(Role.Organizador)
   @ApiOperation({ summary: 'Criar evento' })
   @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
   @ApiBody({
@@ -96,7 +105,42 @@ export class EventoController {
     return this.eventoService.findOne(+id);
   }
 
+  @Put(':id')
+  @UseGuards(RolesGuard)
+  @Roles(Role.Organizador)
+  @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
+  @ApiOperation({ summary: 'Atualizar evento por ID' })
+  @ApiBody({
+    schema: { 
+      type: 'object',
+      properties: {
+        nome: { type: 'string', example: 'Evento de Tecnologia' },
+        descricao: { type: 'string', example: 'Um evento sobre tecnologia.' },
+        data: { type: 'string', format: 'date-time', example: '2023-05-01T10:00:00Z' },
+        local: { type: 'string', example: 'São Paulo, SP' },
+        capacidadeMaxima: { type: 'number', example: 100 },
+        link: { type: 'string', example: 'https://www.exemplo.com/evento' },
+      },
+      required: ['nome', 'descricao' , 'data', 'capacidadeMaxima'],
+    }
+  })
+  @ApiOkResponse({ type: Evento })
+  update(@Param('id') id: string, @Body() dto: UpdateEventoDto): Promise<Evento> {
+    return this.eventoService.update(+id, dto);
+  }
+
+  @Delete(':id')
+  @UseGuards(RolesGuard)
+  @Roles(Role.Organizador)
+  @ApiOperation({ summary: 'Remover evento por ID' })
+  @ApiNoContentResponse()
+  remove(@Param('id') id: string): Promise<void> {
+    return this.eventoService.remove(+id);
+  }
+
   @Get(':id/sessions')
+  @UseGuards(RolesGuard)
+  @Roles(Role.Organizador, Role.Palestrante)
   @ApiOperation({ summary: 'Listar todas as sessões de um evento' })
   @ApiOkResponse({
     schema: {
@@ -150,6 +194,8 @@ export class EventoController {
   }
 
   @Get(':id/participants')
+  @UseGuards(RolesGuard)
+  @Roles(Role.Organizador)
   @ApiOperation({ summary: 'Listar participantes de um evento' })
   @ApiOkResponse({
     schema: {
@@ -195,34 +241,5 @@ export class EventoController {
     @Query('sort') sort?: string,
   ) {
     return this.inscrService.findParticipantsByEventPaginated(id, { page, limit, sort });
-  }
-
-  @Put(':id')
-  @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
-  @ApiOperation({ summary: 'Atualizar evento por ID' })
-  @ApiBody({
-    schema: { 
-      type: 'object',
-      properties: {
-        nome: { type: 'string', example: 'Evento de Tecnologia' },
-        descricao: { type: 'string', example: 'Um evento sobre tecnologia.' },
-        data: { type: 'string', format: 'date-time', example: '2023-05-01T10:00:00Z' },
-        local: { type: 'string', example: 'São Paulo, SP' },
-        capacidadeMaxima: { type: 'number', example: 100 },
-        link: { type: 'string', example: 'https://www.exemplo.com/evento' },
-      },
-      required: ['nome', 'descricao' , 'data', 'capacidadeMaxima'],
-    }
-  })
-  @ApiOkResponse({ type: Evento })
-  update(@Param('id') id: string, @Body() dto: UpdateEventoDto): Promise<Evento> {
-    return this.eventoService.update(+id, dto);
-  }
-
-  @Delete(':id')
-  @ApiOperation({ summary: 'Remover evento por ID' })
-  @ApiNoContentResponse()
-  remove(@Param('id') id: string): Promise<void> {
-    return this.eventoService.remove(+id);
   }
 }

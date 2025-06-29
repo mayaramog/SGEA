@@ -13,6 +13,7 @@ import { Certificado } from '../certificado/certificado.entity';
 import { Evento } from '../evento/evento.entity';
 import { BaseEntity } from '../entidade-base/base.entity';
 import { Sessao } from '../sessao/sessao.entity';
+import { Role } from '../../auth/roles/roles.enum';
 
 @Entity()
 export abstract class Usuario extends BaseEntity {
@@ -51,4 +52,7 @@ export abstract class Usuario extends BaseEntity {
     @ApiHideProperty()
     @ManyToMany(() => Sessao, s => s.speakers)
     sessionsAsSpeaker: Sessao[];
+
+    @Column()
+    senha: string;
 }

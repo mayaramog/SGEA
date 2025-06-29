@@ -7,6 +7,7 @@ import { EventoModule } from './entidades/evento/evento.module';
 import { SessaoModule } from './entidades/sessao/sessao.module';
 import { InscricaoModule } from './entidades/inscricao/inscricao.module';
 import { CertificadoModule } from './entidades/certificado/certificado.module';
+import { AuthModule } from './auth/auth.module';
 import { APP_FILTER } from '@nestjs/core';
 import { HttpExceptionFilter } from './shared/filters/http-exception.filter';
 
@@ -34,6 +35,7 @@ import { HttpExceptionFilter } from './shared/filters/http-exception.filter';
     SessaoModule,
     InscricaoModule,
     CertificadoModule,
+    AuthModule,
   ],
   controllers: [],
   providers: [{ provide: APP_FILTER, useClass: HttpExceptionFilter }],

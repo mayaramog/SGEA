@@ -1,15 +1,23 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, ParseIntPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiBody, ApiConsumes, ApiNoContentResponse } from '@nestjs/swagger';
+import { Controller, Post, Body, Param, ParseIntPipe, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../../auth/jwt/jwt-auth.guard';
+import { RolesGuard } from '../../../auth/roles/roles.guard';
+import { Roles } from '../../../auth/roles/roles.decorator';
+import { Role } from '../../../auth/roles/roles.enum';
+import { ApiTags, ApiOperation, ApiCreatedResponse, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { SessaoService } from '../sessao.service';
 import { Minicurso } from './minicurso.entity';
 import { SessaoTipo } from '../sessao.enum';
 
+@ApiBearerAuth('access-token')
+@UseGuards(JwtAuthGuard, RolesGuard)
 @ApiTags('sessions')
 @Controller('events/:id/sessions/workshop')
 export class MinicursoController {
     constructor(private readonly sessaoService: SessaoService) {}
 
     @Post()
+    @Roles(Role.Organizador)
     @ApiOperation({ summary: 'Criar minicurso para um evento específico' })
     @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
     @ApiBody({

@@ -2,6 +2,8 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Usuario } from './usuario.entity';
+import * as bcrypt from 'bcrypt';
+import { Role } from '../../auth/roles/roles.enum';
 
 @Injectable()
 export class UsuarioService {
@@ -10,6 +12,10 @@ export class UsuarioService {
         private readonly usuarioRepo: Repository<Usuario>,
     ) {}
 
+    async findByEmail(email: string): Promise<Usuario | null> {
+        return this.usuarioRepo.findOne({ where: { email } });
+    }
+
     async create(data: Partial<Usuario>): Promise<Usuario> {
         const existing = await this.usuarioRepo.findOne({ where: { email: data.email } });
 
@@ -17,7 +23,8 @@ export class UsuarioService {
             throw new BadRequestException(`Já existe um usuário cadastrado com o e-mail: ${data.email}`);
         }
 
-        const user = this.usuarioRepo.create(data);
+        const hash = await bcrypt.hash(data.senha, 10);
+        const user = this.usuarioRepo.create({ ...data, senha: hash });
         return this.usuarioRepo.save(user);
     }
 
