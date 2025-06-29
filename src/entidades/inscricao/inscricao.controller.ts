@@ -1,6 +1,11 @@
 import {
-    Controller, Get, Post, Body, Param, Delete, ParseIntPipe, HttpCode,
+    Controller, Get, Post, Body, Param, Delete, ParseIntPipe, HttpCode, UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../auth/jwt/jwt-auth.guard';
+import { RolesGuard } from '../../auth/roles/roles.guard';
+import { Roles } from '../../auth/roles/roles.decorator';
+import { Role } from '../../auth/roles/roles.enum';
 import {
     ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse,
     ApiNoContentResponse, ApiBody, ApiConsumes,
@@ -9,6 +14,8 @@ import { InscricaoService } from './inscricao.service';
 import { CreateInscricaoDto } from './dto/create-inscricao.dto';
 import { Inscricao } from './inscricao.entity';
 
+@ApiBearerAuth('access-token')
+@UseGuards(JwtAuthGuard, RolesGuard)
 @ApiTags('enrollments')
 @Controller('enrollments')
 export class InscricaoController {

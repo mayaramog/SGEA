@@ -8,14 +8,22 @@ import { HttpExceptionFilter } from './shared/filters/http-exception.filter';
 
 async function bootstrap() {
    const app = await NestFactory.create(AppModule);
-
    const configService = app.get(ConfigService);
 
    const config = new DocumentBuilder()
       .setTitle('SGEA API')
       .setDescription('Documentação dos endpoints da SGEA')
       .setVersion('1.0')
+      .addBearerAuth(
+         {
+            type: 'http',
+            scheme: 'bearer',
+            bearerFormat: 'JWT',
+         },
+         'access-token',
+      )
       .build();
+
    const document = SwaggerModule.createDocument(app, config);
    app.useGlobalFilters(new HttpExceptionFilter());
    app.useGlobalPipes(
@@ -29,10 +37,11 @@ async function bootstrap() {
       }),
    );
    SwaggerModule.setup('docs', app, document);
+
    const port = configService.get<number>('PORT') ?? 3000;
    await app.listen(port);
    console.log(
-      `Documentação disponível em: http://localhost:${configService.get<number>('PORT') ?? 3000}/docs`,
+      `Documentação disponível em: http://localhost:${port}/docs`,
    );
 }
 bootstrap();

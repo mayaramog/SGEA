@@ -1,17 +1,25 @@
-import { Controller, Get, Post, Body, Param, Patch, Res } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../auth/jwt/jwt-auth.guard';
+import { RolesGuard } from '../../auth/roles/roles.guard';
+import { Roles } from '../../auth/roles/roles.decorator';
+import { Role } from '../../auth/roles/roles.enum';
 import { Response } from 'express';
 import { CertificadoService } from './certificado.service';
 import { CreateCertificadoDto } from './dto/create-certificado.dto';
 import { UpdateCertificadoDto } from './dto/update-certificado.dto';
 import { Certificado } from './certificado.entity';
-import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes } from '@nestjs/swagger';
 
+@ApiBearerAuth('access-token')
+@UseGuards(JwtAuthGuard, RolesGuard)
 @ApiTags('certificates')
 @Controller('certificates')
 export class CertificadoController {
     constructor(private readonly service: CertificadoService) {}
 
     @Post()
+    @UseGuards(RolesGuard)
+    @Roles(Role.Organizador)
     @ApiOperation({ summary: 'Criar um certificado' })
     @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
     @ApiCreatedResponse({ type: Certificado })
@@ -32,6 +40,8 @@ export class CertificadoController {
     }
 
     @Get()
+    @UseGuards(RolesGuard)
+    @Roles(Role.Organizador)
     @ApiOperation({ summary: 'Listar todos os certificados' })
     @ApiOkResponse({ type: [Certificado] })
     findAll(): Promise<Certificado[]> {
@@ -39,6 +49,8 @@ export class CertificadoController {
     }
 
     @Get(':id')
+    @UseGuards(RolesGuard)
+    @Roles(Role.Participante, Role.Palestrante, Role.Organizador)
     @ApiOperation({ summary: 'Obter certificado por ID' })
     @ApiOkResponse({ type: Certificado })
     findOne(@Param('id') id: string): Promise<Certificado> {

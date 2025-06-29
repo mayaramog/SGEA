@@ -1,10 +1,15 @@
-import { Controller, Get, Param, Put, Delete, ParseIntPipe, Body, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes, ApiQuery } from '@nestjs/swagger';
+import { Controller, Get, Param, Put, Delete, ParseIntPipe, Body, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags, ApiOperation, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes, ApiQuery } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../auth/jwt/jwt-auth.guard';
+import { RolesGuard } from '../../auth/roles/roles.guard';
+import { Roles } from '../../auth/roles/roles.decorator';
+import { Role } from '../../auth/roles/roles.enum';
 import { SessaoService } from './sessao.service';
-import { InscricaoService } from '../inscricao/inscricao.service'; // novo
+import { InscricaoService } from '../inscricao/inscricao.service';
 import { Sessao } from './sessao.entity';
-import { Usuario } from '../usuario/usuario.entity'; // para retorno
 
+@ApiBearerAuth('access-token')
+@UseGuards(JwtAuthGuard, RolesGuard)
 @ApiTags('sessions')
 @Controller('sessions')
 export class SessaoController {
@@ -14,6 +19,7 @@ export class SessaoController {
   ) {}
 
   @Get()
+  @Roles(Role.Organizador, Role.Palestrante)
   @ApiOperation({ summary: 'Listar todas as sessões' })
   @ApiOkResponse({
     schema: {
@@ -54,6 +60,7 @@ export class SessaoController {
 
 
   @Get(':id')
+  @Roles(Role.Organizador, Role.Palestrante)
   @ApiOperation({ summary: 'Obter sessão por ID' })
   @ApiOkResponse({ type: Sessao })
   findOne(@Param('id', ParseIntPipe) id: number): Promise<Sessao> {
@@ -61,6 +68,7 @@ export class SessaoController {
   }
 
   @Put(':id')
+  @Roles(Role.Organizador)
   @ApiOperation({ summary: 'Atualizar sessão por ID' })
   @ApiConsumes('application/x-www-form-urlencoded', 'application/json')
   @ApiBody({
@@ -81,6 +89,7 @@ export class SessaoController {
   }
   
   @Delete(':id')
+  @Roles(Role.Organizador)
   @ApiOperation({ summary: 'Remover sessão por ID' })
   @ApiNoContentResponse()
   remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
@@ -88,6 +97,7 @@ export class SessaoController {
   }
 
   @Get(':id/participants')
+  @Roles(Role.Organizador, Role.Palestrante)
   @ApiOperation({ summary: 'Listar participantes de uma sessão' })
   @ApiOkResponse({
     schema: {

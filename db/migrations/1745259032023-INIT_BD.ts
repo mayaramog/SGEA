@@ -75,6 +75,7 @@ export class INITBD1745259032023 implements MigrationInterface {
             "id" SERIAL NOT NULL,
             "nome" character varying NOT NULL,
             "email" character varying NOT NULL,
+            "senha" character varying NOT NULL,
             "dataInscricao" TIMESTAMP,
             "curriculoLattes" character varying,
             "nivelAcesso" character varying,
