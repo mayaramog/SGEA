@@ -7,6 +7,7 @@ import { EventoModule } from './entidades/evento/evento.module';
 import { SessaoModule } from './entidades/sessao/sessao.module';
 import { InscricaoModule } from './entidades/inscricao/inscricao.module';
 import { CertificadoModule } from './entidades/certificado/certificado.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { CertificadoModule } from './entidades/certificado/certificado.module';
     SessaoModule,
     InscricaoModule,
     CertificadoModule,
+    AuthModule,
   ],
   controllers: [],
   providers: [],
