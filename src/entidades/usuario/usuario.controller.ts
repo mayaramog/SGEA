@@ -12,7 +12,7 @@ import {
 import { UsuarioService } from './usuario.service';
 import { Usuario } from './usuario.entity';
 import { BaseUsuarioController } from './base-usuario.controller';
-import { CreateUsuarioDto } from './dto/create-usuario.dto';
+import { CreateUpdateUsuarioDto } from './dto/create-usuario.dto';
 
 @ApiTags('users')
 @Controller('users')
@@ -38,7 +38,7 @@ export class UsuarioController extends BaseUsuarioController<UsuarioService> {
             }
         })
     @ApiCreatedResponse({ type: Usuario })
-    create(@Body() dto: CreateUsuarioDto): Promise<Usuario> {
+    create(@Body() dto: CreateUpdateUsuarioDto): Promise<Usuario> {
         return this.service.create(dto);
     }
 
@@ -100,7 +100,7 @@ export class UsuarioController extends BaseUsuarioController<UsuarioService> {
     @ApiOkResponse({ type: Usuario })
     update(
         @Param('id') id: number,
-        @Body() dto: CreateUsuarioDto,
+        @Body() dto: CreateUpdateUsuarioDto,
     ): Promise<Usuario> {
         return this.service.update(+id, dto);
     }

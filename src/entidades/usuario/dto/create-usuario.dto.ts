@@ -8,7 +8,7 @@ import {
   IsDateString,
 } from 'class-validator';
 
-export class CreateUsuarioDto {
+export class CreateUpdateUsuarioDto {
   @ApiProperty({ example: 'João Pereira' })
   @IsString()
   @IsNotEmpty()
