@@ -1,5 +1,5 @@
 import {
-    Controller, Get, Post, Body, Param, Delete, ParseIntPipe, HttpCode, UseGuards,
+    Controller, Get, Post, Body, Param, Delete, ParseIntPipe, HttpCode, UseGuards, Request,
 } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/jwt/jwt-auth.guard';
@@ -28,15 +28,19 @@ export class InscricaoController {
         schema: {
             type: 'object',
             properties: {
-                usuarioId: { type: 'number', description: 'ID do usuário que está se inscrevendo' },
                 eventoId: { type: 'number', description: 'ID do evento para inscrição' },
+                sessaoId: { type: 'number', description: 'ID da sessão para inscrição (opcional)' },
             },
-            required: ['usuarioId', 'eventoId'],
+            required: ['eventoId'],
         },
     })
     @ApiCreatedResponse({ type: Inscricao })
-    create(@Body() dto: CreateInscricaoDto): Promise<Inscricao> {
-        return this.inscrService.create(dto);
+    create(
+        @Request() req,
+        @Body('eventoId') eventoId: number,
+        @Body('sessaoId') sessaoId?: number,
+    ): Promise<Inscricao> {
+        return this.inscrService.create({ usuarioId: req.user.id, eventoId, sessaoId });
     }
 
     @Post(':id/workshops')

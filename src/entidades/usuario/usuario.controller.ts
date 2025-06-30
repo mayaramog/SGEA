@@ -109,7 +109,7 @@ export class UsuarioController {
     @ApiOkResponse({ type: Usuario })
     update(
         @Param('id', ParseIntPipe) id: number,
-        @Body() dto: Partial<Usuario>,
+        @Body() dto: CreateUpdateUsuarioDto,
     ): Promise<Usuario> {
         return this.service.update(id, dto);
     }

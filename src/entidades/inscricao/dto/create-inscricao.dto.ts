@@ -1,9 +1,10 @@
 import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
 import { IsInt, IsOptional, IsDate, IsPositive } from 'class-validator';
 export class CreateInscricaoDto {
-  @ApiProperty({ description: 'ID do usuário que está se inscrevendo' })
+  @ApiHideProperty()
   @IsInt()
   @IsPositive()
+  @IsOptional()
   usuarioId: number;
 
   @ApiProperty({ description: 'ID do evento para inscrição' })

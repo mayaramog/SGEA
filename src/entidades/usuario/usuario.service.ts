@@ -73,7 +73,11 @@ export class UsuarioService {
         if (existing && existing.id != id) {
             throw new BadRequestException(`Já existe um usuário cadastrado com o e-mail: ${data.email}`);
         }
-        await this.usuarioRepo.update(id, data);
+        const updateData: any = { ...data };
+        if (data.senha) {
+            updateData.senha = await bcrypt.hash(data.senha, 10);
+        }
+        await this.usuarioRepo.update(id, updateData);
         return this.findOne(id);
     }
 
