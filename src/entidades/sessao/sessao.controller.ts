@@ -1,5 +1,6 @@
+
 import { Controller, Get, Param, Put, Delete, ParseIntPipe, Body, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags, ApiOperation, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes, ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags, ApiOperation, ApiOkResponse, ApiNoContentResponse, ApiBody, ApiConsumes, ApiQuery, ApiBadRequestResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/jwt/jwt-auth.guard';
 import { RolesGuard } from '../../auth/roles/roles.guard';
 import { Roles } from '../../auth/roles/roles.decorator';
@@ -46,6 +47,19 @@ export class SessaoController {
         }
       }
     }
+  })
+  @ApiBadRequestResponse({
+  description: 'Erro de campo não existente',
+  schema: {
+      example: {
+      statusCode: 400,
+      timestamp: '2025-06-29T23:14:10.092Z',
+      path: '/sessions?sort=asdasda',
+      method: 'GET',
+      errorName: 'BadRequestException',
+      message: 'Campo de ordenação sort inválido.'
+      },
+  },
   })
   @ApiQuery({ name: 'page', type: Number, required: false, example: 1, description: 'Número da página (padrão: 1)' })
   @ApiQuery({ name: 'limit', type: Number, required: false, example: 20, description: 'Número de itens por página (padrão: 20)' })
@@ -119,6 +133,19 @@ export class SessaoController {
         }
       }
     }
+  })
+  @ApiBadRequestResponse({
+  description: 'Erro de campo não existente',
+  schema: {
+      example: {
+      statusCode: 400,
+      timestamp: '2025-06-29T23:14:10.092Z',
+      path: '/sessions/1/participants?sort=asdasda',
+      method: 'GET',
+      errorName: 'BadRequestException',
+      message: 'Campo de ordenação sort inválido.'
+      },
+  },
   })
   @ApiQuery({ name: 'page', type: Number, required: false, example: 1, description: 'Número da página (padrão: 1)' })
   @ApiQuery({ name: 'limit', type: Number, required: false, example: 20, description: 'Número de itens por página (padrão: 20)' })

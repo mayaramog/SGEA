@@ -18,6 +18,11 @@ export class CreateUpdateUsuarioDto {
   @IsEmail()
   email: string;
 
+  @ApiProperty({ example: 'senha 123' })
+  @IsOptional()
+  @IsString()
+  senha?: string;
+
   @ApiProperty({ example: 'admin', required: false })
   @IsOptional()
   @IsString()
