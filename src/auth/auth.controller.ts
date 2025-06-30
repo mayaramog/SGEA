@@ -5,7 +5,7 @@ import { JwtAuthGuard } from './jwt/jwt-auth.guard';
 import { ApiTags, ApiOperation, ApiConsumes, ApiBody, ApiOkResponse, getSchemaPath } from '@nestjs/swagger';
 import { Usuario } from '../entidades/usuario/usuario.entity';
 
-@ApiTags('auth')
+@ApiTags('users')
 @Controller('auth')
 export class AuthController {
     constructor(private auth: AuthService) {}

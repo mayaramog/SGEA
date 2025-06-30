@@ -7,7 +7,8 @@ import {
     ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse,
     ApiNoContentResponse, ApiBody, ApiConsumes,
     ApiQuery,ApiBearerAuth,
-    getSchemaPath
+    getSchemaPath,
+    ApiBadRequestResponse
 } from '@nestjs/swagger';
 import { UsuarioService } from './usuario.service';
 import { Usuario } from './usuario.entity';
@@ -42,6 +43,19 @@ export class UsuarioController {
         }
     })
     @ApiCreatedResponse({ type: Usuario })
+    @ApiBadRequestResponse({
+    description: 'Erro de validação ou e-mail duplicado',
+    schema: {
+        example: {
+        statusCode: 400,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/users',
+        method: 'POST',
+        errorName: 'BadRequestException',
+        message: 'Já existe um usuário cadastrado com o e-mail: joao@example.com'
+        },
+    },
+    })
     create(@Body() dto: CreateUpdateUsuarioDto): Promise<Usuario> {
         return this.service.create(dto);
     }
@@ -68,6 +82,19 @@ export class UsuarioController {
         }
         }
     }
+    })
+    @ApiBadRequestResponse({
+    description: 'Erro de campo não existente',
+    schema: {
+        example: {
+        statusCode: 400,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/users?sort=asdasda',
+        method: 'GET',
+        errorName: 'BadRequestException',
+        message: 'Campo de ordenação sort inválido.'
+        },
+    },
     })
     @ApiQuery({ name: 'page', type: Number, required: false, example: 1, description: 'Número da página (padrão: 1)' })
     @ApiQuery({ name: 'limit', type: Number, required: false, example: 20, description: 'Número de itens por página (padrão: 20)' })
@@ -107,6 +134,19 @@ export class UsuarioController {
         }
     })
     @ApiOkResponse({ type: Usuario })
+    @ApiBadRequestResponse({
+    description: 'Erro de validação ou e-mail duplicado',
+    schema: {
+        example: {
+        statusCode: 400,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/users/1',
+        method: 'PUT',
+        errorName: 'BadRequestException',
+        message: 'Já existe um usuário cadastrado com o e-mail: joao@example.com'
+        },
+    },
+    })
     update(
         @Param('id', ParseIntPipe) id: number,
         @Body() dto: Partial<Usuario>,
