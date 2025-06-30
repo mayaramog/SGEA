@@ -44,4 +44,10 @@ export class CreateUpdateUsuarioDto {
   @IsOptional()
   @IsDateString()
   dataInscricao?: string;
+
+  @ApiProperty({ example: 'senha1234', required: false })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  senha?: string;
 }

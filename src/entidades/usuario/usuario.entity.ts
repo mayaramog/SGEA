@@ -53,6 +53,7 @@ export abstract class Usuario extends BaseEntity {
     @ManyToMany(() => Sessao, s => s.speakers)
     sessionsAsSpeaker: Sessao[];
 
+    @ApiProperty({ description: 'Senha de acesso', example: 'senha123' })
     @Column()
     senha: string;
 }

@@ -2,10 +2,11 @@ import { Controller, Post, Get, Body, UseGuards, Request } from '@nestjs/common'
 import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './local/local-auth.guard';
 import { JwtAuthGuard } from './jwt/jwt-auth.guard';
-import { ApiTags, ApiOperation, ApiConsumes, ApiBody, ApiOkResponse, getSchemaPath } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiConsumes, ApiBody, ApiOkResponse, getSchemaPath, ApiBearerAuth } from '@nestjs/swagger';
 import { Usuario } from '../entidades/usuario/usuario.entity';
 
 @ApiTags('users')
+@ApiBearerAuth('access-token')
 @Controller('auth')
 export class AuthController {
     constructor(private auth: AuthService) {}
