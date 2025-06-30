@@ -24,7 +24,19 @@ Professor:
    
 Exemplo de .env:
 
-![Image](https://github.com/user-attachments/assets/39525e6f-ee78-4f11-837d-649a7e00e512)
+![Image](https://github.com/user-attachments/assets/92809a59-4eaa-49f1-8afa-4dd650ed89b8)
+  ```bash
+  JWT_SECRET=eyJhbGciOiJIUzI1NiJ9.eyJSb2xlIjoiQWRtaW4iLCJJc3N1ZXIiOiJJc3N1ZXIiLCJVc2VybmFtZSI6IkphdmFJblVzZSIsImV4cCI6MTc1MTE1NDMwOCwiaWF0IjoxNzUxMTU0MzA4fQ.ubDU6VgGlu4Wlivi0gjbuI203MPTCgKVR2Pap_mN-m0
+  # Banco de dados PostgreSQL
+  DB_HOST=localhost
+  DB_PORT=5432
+  DB_USERNAME=postgres
+  DB_PASSWORD=1234
+  DB_DATABASE=sgea
+  
+  # Porta da aplicação
+  PORT=3000
+   ```
 
 4. Inicie a aplicação em modo de desenvolvimento:
    ```bash
