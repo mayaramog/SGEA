@@ -22,11 +22,18 @@ export class CertificadoService {
         private readonly eventoRepo: Repository<Evento>,
         @InjectRepository(Inscricao)
         private readonly inscricaoRepo: Repository<Inscricao>,
+        @InjectRepository(Usuario)
+        private readonly usuarioRepo: Repository<Usuario>,
     ) {}
 
-    findByParticipant(usuarioId: number, currentUserId: number): Promise<Certificado[]> {
+    async findByParticipant(usuarioId: number, currentUserId: number): Promise<Certificado[]> {
         if (usuarioId !== currentUserId) {
             throw new BadRequestException('Você só pode acessar seus próprios certificados');
+        }
+        const participante = await this.usuarioRepo.findOne({ where: { id: usuarioId } });
+        console.log(participante);
+        if (!participante?.dataInscricao) {
+            throw new BadRequestException(`O usuário não é um participante`);
         }
         return this.repo.find({ 
             where: { usuario: { id: usuarioId } },
@@ -54,6 +61,10 @@ export class CertificadoService {
     async findBySpeaker(usuarioId: number, currentUserId: number): Promise<Certificado[]> {
         if (usuarioId !== currentUserId) {
             throw new BadRequestException('Você só pode acessar seus próprios certificados');
+        }
+        const palestrante = await this.usuarioRepo.findOne({ where: { id: usuarioId } });
+        if (!palestrante?.curriculoLattes) {
+            throw new BadRequestException(`O usuário não é um palestrante`);
         }
         return this.repo.find({ 
             where: { usuario: { id: usuarioId } },

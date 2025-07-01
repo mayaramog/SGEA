@@ -208,6 +208,23 @@ export class EventoController {
       }
     }
   })
+  @ApiBadRequestResponse({
+    description: 'Requisição inválida ao finalizar evento',
+    schema: {
+        example: {
+        statusCode: 400,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/events/1/finalize',
+        method: 'POST',
+        errorName: 'BadRequestException',
+        message: 'Possíveis mensagens: [...]',
+        possibleMessages: [
+            'Você só pode finalizar eventos que você criou',
+            'Esse evento já foi finalizado',
+        ]
+        }
+    }
+  })
   finalizeEvent(@Param('id', ParseIntPipe) id: number, @Request() req) {
     return this.eventoService.finalizeEvent(id, req.user.id);
   }
