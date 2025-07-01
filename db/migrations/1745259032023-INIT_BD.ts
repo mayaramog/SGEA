@@ -73,7 +73,7 @@ export class INITBD1745259032023 implements MigrationInterface {
             "nomeUsuario" character varying NOT NULL,
             "nomeEventoSessao" character varying NOT NULL,
             "dataEmissao" TIMESTAMP NOT NULL,
-            "status" "certificado_status_enum" NOT NULL DEFAULT 'PENDENTE',
+            "status" "certificado_status_enum" NOT NULL,
             "usuarioId" integer,
             "eventoId" integer,
             "sessaoId" integer,

@@ -58,6 +58,8 @@ export class CertificadoController {
     }
 
     @Get('validate/:code')
+    @ApiBearerAuth('access-token')
+    @UseGuards(JwtAuthGuard)
     @ApiOperation({ summary: 'Validar a autenticidade de um certificado com base em seu código único' })
     @ApiOkResponse({
         schema: {
@@ -70,8 +72,18 @@ export class CertificadoController {
             }
         }
     })
-    async validateCertificate(@Param('code') code: string) {
-        return this.service.validateCertificate(code);
+    @ApiForbiddenResponse({ description: 'Acesso negado - só pode validar seus próprios certificados' })
+    async validateCertificate(@Param('code') code: string, @Request() req) {
+        const result = await this.service.validateCertificate(code);
+        
+        if (result.valid !== false) {
+            const cert = await this.service.findByCode(code);
+            if (cert && cert.usuario.id !== req.user.id) {
+                throw new ForbiddenException('Você só pode validar seus próprios certificados');
+            }
+        }
+        
+        return result;
     }
 
     @Patch('validate/:id/revoke')
@@ -86,7 +98,14 @@ export class CertificadoController {
             }
         }
     })
-    async revokeCertificate(@Param('id') id: string) {
+    @ApiForbiddenResponse({ description: 'Acesso negado - só pode revogar seus próprios certificados' })
+    async revokeCertificate(@Param('id') id: string, @Request() req) {
+        const cert = await this.service.findOne(+id);
+        
+        if (cert.usuario.id !== req.user.id) {
+            throw new ForbiddenException('Você só pode revogar seus próprios certificados');
+        }
+        
         return this.service.revokeCertificate(+id);
     }
 }
