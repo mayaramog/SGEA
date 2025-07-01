@@ -24,8 +24,9 @@ export class InscricaoService {
         private readonly sessaoRepo: Repository<Sessao>,
 ) {}
 
-    async create(dto: CreateInscricaoDto): Promise<Inscricao> {
-        const { usuarioId, eventoId, sessaoId } = dto;
+    async create(dto: CreateInscricaoDto, userAuth: any): Promise<Inscricao> {
+        const { eventoId, sessaoId } = dto;
+        const usuarioId = userAuth.id;
         const exists = await this.inscrRepo.findOne({
             where: { usuario: { id: usuarioId }, evento: { id: eventoId }, sessao: IsNull() },
         });
@@ -76,12 +77,14 @@ export class InscricaoService {
         return savedMain;
     }
 
-    async selectSession(enrollId: number, sessaoId: number): Promise<Inscricao> {
+    async selectSession(enrollId: number, sessaoId: number, userAuth?: any): Promise<Inscricao> {
         const main = await this.inscrRepo.findOne({
         where: { id: enrollId },
             relations: ['usuario', 'evento', 'sessao'],
         });
-
+        if(userAuth && main?.usuario.id != userAuth.id){
+            throw new BadRequestException('Somente o proprio usuário pode se cadastrar na sessão')
+        }
         // Verifica se a inscrição condiz a um evento, e não a uma sessao de um evento
         // Achei mais organizado dessa forma
         if (!main || main.sessao) throw new NotFoundException('Inscrição principal do evento não encontrada');
