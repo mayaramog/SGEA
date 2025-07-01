@@ -72,43 +72,43 @@ Exemplo de .env:
 ```bash
 http://localhost:3000/users
 ```
-2. Faça a autenticação do usuário, obtenha o token JWT e realize o login assim as permissões para cada usuário e tipo serão obtidas
+2. Faça a autenticação do usuário, obtenha o token JWT e realize o login assim as permissões para cada usuário e tipo serão obtidas (POST para obter a JWT)
 ```bash
 http://localhost:3000/auth/login
 ```
-3. Caso queira recuperar os dados do usuário autenticado
+3. Caso queira recuperar os dados do usuário autenticado (GET)
 ```bash
 http://localhost:3000/auth/me
 ```
-4. Para gerar os certificados e relatório de um evento, ele precisa ser finalizado
+4. Para gerar os certificados e relatório de um evento, ele precisa ser finalizado (POST para alterar o status do evento)
 ```bash
 http://localhost:3000/events/{id do evento a ser finalizado}/finalize
 ```
-5. Para listar os certificados de um participante
+5. Para listar os certificados de um participante (GET)
 ```bash
 http://localhost:3000/certificates/participant/{id do usuario}
 ```
-6. Para listar os certificados em que um usuário foi um palestrante
+6. Para listar os certificados em que um usuário foi um palestrante (GET)
 ```bash
 http://localhost:3000/certificates/speaker/{id do usuario}
 ```
-7. Para realizar a validação do certificado através do seu código único
+7. Para realizar a validação do certificado através do seu código único (GET)
 ```bash
 http://localhost:3000/certificates/validate/{codigo presente no certificado gerado}
 ```
-8. Para revogar um certificado através do seu id
+8. Para revogar um certificado através do seu id (PATCH pois altera sua data de update)
 ```bash
 http://localhost:3000/certificates/validate/{id do certificado}/revoke
 ```
-9. Para obter o certificado, através do seu id, em PDF e baixa-lo
+9. Para obter o certificado, através do seu id, em PDF e baixa-lo (GET)
 ```bash
 http://localhost:3000/certificates/{id do certificado}/pdf
 ```
-10. Caso o organizador do evento queira gerar um relatório detalhado de um evento que foi finalizado (o organizador só visualiza os relatórios dos eventos criados pelo mesmo)
+10. Caso o organizador do evento queira gerar um relatório detalhado de um evento que foi finalizado (o organizador só visualiza os relatórios dos eventos criados pelo mesmo) (GET)
 ```bash
 http://localhost:3000/events/{id do evento}/report
 ```
-11. E caso o organizador queira obter esse relatório em um documento PDF
+11. E caso o organizador queira obter esse relatório em um documento PDF (GET)
 ```bash
 http://localhost:3000/events/{id do evento}/report/pdf
 ```
