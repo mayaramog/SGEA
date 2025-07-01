@@ -43,7 +43,7 @@ export class MinicursoController {
             statusCode: 400,
             timestamp: '2025-06-29T23:14:10.092Z',
             path: '/events/1/sessions/workshop',
-            method: 'GET',
+            method: 'POST',
             errorName: 'BadRequestException',
             message: 'O usuário não é um palestrante'
             },
