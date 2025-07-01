@@ -50,7 +50,7 @@ export class Evento extends BaseEntity {
   @OneToMany(() => Certificado, c => c.evento)
   certificados: Certificado[];
 
-  @ApiHideProperty()
+  @ApiProperty({ description: 'Organizador do evento', type: () => Usuario })
   @ManyToOne(() => Usuario, u => u.eventos)
   organizador: Usuario;
 }

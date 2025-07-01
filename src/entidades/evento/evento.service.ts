@@ -13,10 +13,11 @@ export class EventoService {
     private readonly eventoRepo: Repository<Evento>,
   ) {}
 
-  async create(dto: CreateEventoDto): Promise<Evento> {
+  async create(dto: CreateEventoDto, organizadorId: number): Promise<Evento> {
     const evento = this.eventoRepo.create({
       ...dto,
-      status: EventoStatus.Iniciado, 
+      status: EventoStatus.Iniciado,
+      organizador: { id: organizadorId } as any,
     });
     return this.eventoRepo.save(evento);
   }
@@ -39,6 +40,13 @@ export class EventoService {
       take: limit,
       skip,
       order: sort ? { [sort]: 'ASC' } : {},
+      relations: ['organizador'],
+      select: {
+        organizador: {
+          id: true,
+          nome: true
+        }
+      }
     });
 
     const totalPages = Math.ceil(total / limit);
@@ -55,22 +63,75 @@ export class EventoService {
   }
 
   async findOne(id: number): Promise<Evento> {
-    const evento = await this.eventoRepo.findOne({ where: { id } });
+    const evento = await this.eventoRepo.findOne({ 
+      where: { id },
+      relations: ['organizador'],
+      select: {
+        organizador: {
+          id: true,
+          nome: true
+        }
+      }
+    });
     if (!evento) {
       throw new NotFoundException(`Evento ${id} not found`);
     }
     return evento;
   }
 
-  async update(id: number, dto: UpdateEventoDto): Promise<Evento> {
+  async update(id: number, dto: UpdateEventoDto, organizadorId: number): Promise<Evento> {
+    const evento = await this.eventoRepo.findOne({ 
+      where: { id },
+      relations: ['organizador']
+    });
+    
+    if (!evento) {
+      throw new NotFoundException(`Evento ${id} not found`);
+    }
+    
+    if (evento.organizador.id !== organizadorId) {
+      throw new BadRequestException('Você só pode editar eventos que você é organizador');
+    }
+    
     await this.eventoRepo.update(id, dto);
     return this.findOne(id);
   }
 
-  async remove(id: number): Promise<void> {
-    const result = await this.eventoRepo.delete(id);
-    if (result.affected === 0) {
+  async remove(id: number, organizadorId: number): Promise<void> {
+    const evento = await this.eventoRepo.findOne({ 
+      where: { id },
+      relations: ['organizador']
+    });
+    
+    if (!evento) {
       throw new NotFoundException(`Evento ${id} not found`);
     }
+    
+    if (evento.organizador.id !== organizadorId) {
+      throw new BadRequestException('Você só pode excluir eventos que você é organizador');
+    }
+    
+    await this.eventoRepo.delete(id);
+  }
+
+  async finalizeEvent(id: number, organizadorId: number) {
+    const evento = await this.findOne(id);
+    
+    if (evento.organizador.id !== organizadorId) {
+      throw new BadRequestException('Você só pode finalizar eventos que você criou');
+    }
+    
+    if (evento.status === EventoStatus.Finalizado) {
+      throw new BadRequestException('Esse evento já foi finalizado');
+    }
+
+    await this.eventoRepo.update(id, { status: EventoStatus.Finalizado });
+    
+    return {
+      id: evento.id,
+      nome: evento.nome,
+      status: 'finalizado',
+      message: 'Evento finalizado com sucesso'
+    };
   }
 }

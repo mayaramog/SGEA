@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put, Query, UseGuards, Request } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/jwt/jwt-auth.guard';
 import { RolesGuard } from '../../auth/roles/roles.guard';
@@ -45,8 +45,8 @@ export class EventoController {
     }
   })
   @ApiCreatedResponse({ type: Evento })
-  create(@Body() dto: CreateEventoDto): Promise<Evento> {
-    return this.eventoService.create(dto);
+  create(@Body() dto: CreateEventoDto, @Request() req): Promise<Evento> {
+    return this.eventoService.create(dto, req.user.id);
   }
 
   @Get()
@@ -125,8 +125,8 @@ export class EventoController {
     }
   })
   @ApiOkResponse({ type: Evento })
-  update(@Param('id') id: string, @Body() dto: UpdateEventoDto): Promise<Evento> {
-    return this.eventoService.update(+id, dto);
+  update(@Param('id') id: string, @Body() dto: UpdateEventoDto, @Request() req): Promise<Evento> {
+    return this.eventoService.update(+id, dto, req.user.id);
   }
 
   @Delete(':id')
@@ -134,8 +134,8 @@ export class EventoController {
   @Roles(Role.Organizador)
   @ApiOperation({ summary: 'Remover evento por ID' })
   @ApiNoContentResponse()
-  remove(@Param('id') id: string): Promise<void> {
-    return this.eventoService.remove(+id);
+  remove(@Param('id') id: string, @Request() req): Promise<void> {
+    return this.eventoService.remove(+id, req.user.id);
   }
 
   @Get(':id/sessions')
@@ -191,6 +191,24 @@ export class EventoController {
     @Query('sort') sort?: string,
   ) {
     return this.sessaoService.findByEventoPaginated(id, { page, limit, sort });
+  }
+
+  @Post(':id/finalize')
+  @UseGuards(RolesGuard)
+  @Roles(Role.Organizador)
+  @ApiOperation({ summary: 'Finalizar um evento por ID' })
+  @ApiOkResponse({ 
+    schema: {
+      example: {
+        id: 1,
+        nome: "Evento de Tecnologia",
+        status: "finalizado",
+        message: "Evento finalizado com sucesso"
+      }
+    }
+  })
+  finalizeEvent(@Param('id', ParseIntPipe) id: number, @Request() req) {
+    return this.eventoService.finalizeEvent(id, req.user.id);
   }
 
   @Get(':id/participants')
