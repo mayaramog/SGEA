@@ -46,6 +46,7 @@ export abstract class Usuario extends BaseEntity {
     @OneToMany(() => Certificado, c => c.usuario)
     certificados: Certificado[];
 
+    @ApiHideProperty()
     @OneToMany(() => Evento, e => e.organizador)
     eventos: Evento[];
 

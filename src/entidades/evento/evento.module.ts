@@ -9,6 +9,7 @@ import { EventoController } from './evento.controller';
 import { SessaoModule } from '../sessao/sessao.module';
 import { Inscricao } from '../inscricao/inscricao.entity';
 import { InscricaoModule } from '../inscricao/inscricao.module';
+import { CertificadoModule } from '../certificado/certificado.module';
 
 @Module({
     imports: [
@@ -20,7 +21,8 @@ import { InscricaoModule } from '../inscricao/inscricao.module';
         Inscricao
         ]),
         SessaoModule,
-        InscricaoModule
+        InscricaoModule,
+        CertificadoModule
     ],
     providers: [EventoService],
     controllers: [EventoController],

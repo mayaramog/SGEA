@@ -45,8 +45,8 @@ export class EventoController {
     }
   })
   @ApiCreatedResponse({ type: Evento })
-  create(@Body() dto: CreateEventoDto): Promise<Evento> {
-    return this.eventoService.create(dto);
+  create(@Body() dto: CreateEventoDto, @Request() req): Promise<Evento> {
+    return this.eventoService.create(dto, req.user.id);
   }
 
   @Get()
@@ -125,21 +125,8 @@ export class EventoController {
     }
   })
   @ApiOkResponse({ type: Evento })
-  @ApiBadRequestResponse({
-    description: 'Você não é organizador desse evento',
-    schema: {
-        example: {
-        statusCode: 400,
-        timestamp: '2025-06-29T23:14:10.092Z',
-        path: '/events/1',
-        method: 'PUT',
-        errorName: 'BadRequestException',
-        message: 'Você não é organizador desse evento'
-        },
-  },
-  })
-  update(@Param('id') id: string, @Request() req, @Body() dto: UpdateEventoDto): Promise<Evento> {
-    return this.eventoService.update(+id, req.user, dto);
+  update(@Param('id') id: string, @Body() dto: UpdateEventoDto, @Request() req): Promise<Evento> {
+    return this.eventoService.update(+id, dto, req.user.id);
   }
 
   @Delete(':id')
@@ -147,21 +134,8 @@ export class EventoController {
   @Roles(Role.Organizador)
   @ApiOperation({ summary: 'Remover evento por ID' })
   @ApiNoContentResponse()
-  @ApiBadRequestResponse({
-    description: 'Você não é organizador desse evento',
-    schema: {
-        example: {
-        statusCode: 400,
-        timestamp: '2025-06-29T23:14:10.092Z',
-        path: '/events/1',
-        method: 'DELETE',
-        errorName: 'BadRequestException',
-        message: 'Você não é organizador desse evento'
-        },
-  },
-  })
   remove(@Param('id') id: string, @Request() req): Promise<void> {
-    return this.eventoService.remove(+id, req.user);
+    return this.eventoService.remove(+id, req.user.id);
   }
 
   @Get(':id/sessions')
@@ -219,6 +193,24 @@ export class EventoController {
     return this.sessaoService.findByEventoPaginated(id, { page, limit, sort });
   }
 
+  @Post(':id/finalize')
+  @UseGuards(RolesGuard)
+  @Roles(Role.Organizador)
+  @ApiOperation({ summary: 'Finalizar um evento por ID' })
+  @ApiOkResponse({ 
+    schema: {
+      example: {
+        id: 1,
+        nome: "Evento de Tecnologia",
+        status: "finalizado",
+        message: "Evento finalizado com sucesso"
+      }
+    }
+  })
+  finalizeEvent(@Param('id', ParseIntPipe) id: number, @Request() req) {
+    return this.eventoService.finalizeEvent(id, req.user.id);
+  }
+
   @Get(':id/participants')
   @UseGuards(RolesGuard)
   @Roles(Role.Organizador)
@@ -268,4 +260,26 @@ export class EventoController {
   ) {
     return this.inscrService.findParticipantsByEventPaginated(id, { page, limit, sort });
   }
+
+  /*
+  @Get('/admin/events/:id/report')
+  @UseGuards(RolesGuard)
+  @Roles(Role.Organizador)
+  @ApiOperation({ summary: 'Gerar relatório de evento por ID' })
+  @ApiOkResponse({
+    schema: {
+      example: {
+        id: 1,
+        nome: "Evento de Tecnologia",
+        status: "finalizado",
+        message: "Evento finalizado com sucesso"
+      }
+    }
+  })
+  generateEventReport(@Param('id', ParseIntPipe) id: number) {
+    this.generateEventReport(@Param('id') id: string, @Request() req): Promise<void> {
+      return this.eventoService.generateEventReport(+id, req.user.id);
+    }
+  }
+  */
 }
