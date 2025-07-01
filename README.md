@@ -67,6 +67,52 @@ Exemplo de .env:
    http://localhost:3000/enrollments/{id da inscrição do evento}/workshops
    ```
 
+## Exemplos básicos de requisições HTTP para login, emissão/validação de certificados e relatórios.
+1. Crie um usuário (POST)
+```bash
+http://localhost:3000/users
+```
+2. Faça a autenticação do usuário, obtenha o token JWT e realize o login assim as permissões para cada usuário e tipo serão obtidas
+```bash
+http://localhost:3000/auth/login
+```
+3. Caso queira recuperar os dados do usuário autenticado
+```bash
+http://localhost:3000/auth/me
+```
+4. Para gerar os certificados e relatório de um evento, ele precisa ser finalizado
+```bash
+http://localhost:3000/events/{id do evento a ser finalizado}/finalize
+```
+5. Para listar os certificados de um participante
+```bash
+http://localhost:3000/certificates/participant/{id do usuario}
+```
+6. Para listar os certificados em que um usuário foi um palestrante
+```bash
+http://localhost:3000/certificates/speaker/{id do usuario}
+```
+7. Para realizar a validação do certificado através do seu código único
+```bash
+http://localhost:3000/certificates/validate/{codigo presente no certificado gerado}
+```
+8. Para revogar um certificado através do seu id
+```bash
+http://localhost:3000/certificates/validate/{id do certificado}/revoke
+```
+9. Para obter o certificado, através do seu id, em PDF e baixa-lo
+```bash
+http://localhost:3000/certificates/{id do certificado}/pdf
+```
+10. Caso o organizador do evento queira gerar um relatório detalhado de um evento que foi finalizado (o organizador só visualiza os relatórios dos eventos criados pelo mesmo)
+```bash
+http://localhost:3000/events/{id do evento}/report
+```
+11. E caso o organizador queira obter esse relatório em um documento PDF
+```bash
+http://localhost:3000/events/{id do evento}/report/pdf
+```
+
 ## Descrição 
 
 O objetivo do trabalho é desenvolver o Sistema de Gerenciamento de Eventos Acadêmicos
