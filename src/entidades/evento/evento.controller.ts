@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put, Query, UseGuards, Request } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/jwt/jwt-auth.guard';
 import { RolesGuard } from '../../auth/roles/roles.guard';
@@ -125,8 +125,21 @@ export class EventoController {
     }
   })
   @ApiOkResponse({ type: Evento })
-  update(@Param('id') id: string, @Body() dto: UpdateEventoDto): Promise<Evento> {
-    return this.eventoService.update(+id, dto);
+  @ApiBadRequestResponse({
+    description: 'Você não é organizador desse evento',
+    schema: {
+        example: {
+        statusCode: 400,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/events/1',
+        method: 'PUT',
+        errorName: 'BadRequestException',
+        message: 'Você não é organizador desse evento'
+        },
+  },
+  })
+  update(@Param('id') id: string, @Request() req, @Body() dto: UpdateEventoDto): Promise<Evento> {
+    return this.eventoService.update(+id, req.user, dto);
   }
 
   @Delete(':id')
@@ -134,8 +147,21 @@ export class EventoController {
   @Roles(Role.Organizador)
   @ApiOperation({ summary: 'Remover evento por ID' })
   @ApiNoContentResponse()
-  remove(@Param('id') id: string): Promise<void> {
-    return this.eventoService.remove(+id);
+  @ApiBadRequestResponse({
+    description: 'Você não é organizador desse evento',
+    schema: {
+        example: {
+        statusCode: 400,
+        timestamp: '2025-06-29T23:14:10.092Z',
+        path: '/events/1',
+        method: 'DELETE',
+        errorName: 'BadRequestException',
+        message: 'Você não é organizador desse evento'
+        },
+  },
+  })
+  remove(@Param('id') id: string, @Request() req): Promise<void> {
+    return this.eventoService.remove(+id, req.user);
   }
 
   @Get(':id/sessions')

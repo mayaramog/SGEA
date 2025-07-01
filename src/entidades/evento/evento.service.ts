@@ -62,15 +62,26 @@ export class EventoService {
     return evento;
   }
 
-  async update(id: number, dto: UpdateEventoDto): Promise<Evento> {
+  async update(id: number, user: any, dto: UpdateEventoDto): Promise<Evento> {
+    const evento = await this.eventoRepo.findOne({ where: { id } });
+    if (!evento) {
+      throw new NotFoundException(`Evento ${id} not found`);
+    }
+    if(user.id != evento.organizador.id){
+      throw new BadRequestException('Você não é organizador desse evento');
+    }
     await this.eventoRepo.update(id, dto);
     return this.findOne(id);
   }
 
-  async remove(id: number): Promise<void> {
-    const result = await this.eventoRepo.delete(id);
-    if (result.affected === 0) {
+  async remove(id: number, user: any): Promise<void> {
+    const evento = await this.eventoRepo.findOne({ where: { id } });
+    if (!evento) {
       throw new NotFoundException(`Evento ${id} not found`);
     }
+    if(user.id != evento.organizador.id){
+      throw new BadRequestException('Você não é organizador desse evento');
+    }
+    const result = await this.eventoRepo.delete(id);
   }
 }
