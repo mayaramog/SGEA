@@ -15,20 +15,8 @@ export class CertificadoController {
     @ApiBearerAuth('access-token')
     @UseGuards(JwtAuthGuard)
     @ApiOperation({ summary: 'Baixar certificado em PDF' })
-    @ApiForbiddenResponse({ description: 'Acesso negado - só pode baixar seus próprios certificados' })
     async downloadPDF(@Param('id') id: string, @Request() req, @Res() res: Response) {
-        const cert = await this.service.findOne(+id);
-        
-        if (cert.usuario.id !== req.user.id) {
-            throw new ForbiddenException('Você só pode baixar seus próprios certificados');
-        }
-        
-        const pdf = await this.service.generatePDF(+id);
-        res.set({
-            'Content-Type': 'application/pdf',
-            'Content-Disposition': `attachment; filename="certificado-${id}.pdf"`
-        });
-        res.send(pdf);
+        return this.service.downloadPDF(+id, req.user.id, res);
     }
 
     @Get('participant/:id')
@@ -36,12 +24,8 @@ export class CertificadoController {
     @UseGuards(JwtAuthGuard)
     @ApiOperation({ summary: 'Listar todos os certificados emitidos para um participante' })
     @ApiOkResponse({ type: [Certificado] })
-    @ApiForbiddenResponse({ description: 'Acesso negado - só pode acessar seus próprios certificados' })
     async getParticipantCertificates(@Param('id') id: string, @Request() req): Promise<Certificado[]> {
-        if (req.user.id !== +id) {
-            throw new ForbiddenException('Você só pode acessar seus próprios certificados');
-        }
-        return this.service.findByParticipante(+id);
+        return this.service.findByParticipant(+id, req.user.id);
     }
 
     @Get('speaker/:id')
@@ -49,12 +33,8 @@ export class CertificadoController {
     @UseGuards(JwtAuthGuard)
     @ApiOperation({ summary: 'Listar todos os certificados emitidos para um palestrante' })
     @ApiOkResponse({ type: [Certificado] })
-    @ApiForbiddenResponse({ description: 'Acesso negado - só pode acessar seus próprios certificados' })
     async getSpeakerCertificates(@Param('id') id: string, @Request() req): Promise<Certificado[]> {
-        if (req.user.id !== +id) {
-            throw new ForbiddenException('Você só pode acessar seus próprios certificados');
-        }
-        return this.service.findByPalestrante(+id);
+        return this.service.findBySpeaker(+id, req.user.id);
     }
 
     @Get('validate/:code')
@@ -65,25 +45,15 @@ export class CertificadoController {
         schema: {
             type: 'object',
             properties: {
+                id: { type: 'number' },
                 status: { type: 'string' },
                 nome: { type: 'string' },
-                evento: { type: 'string' },
                 data: { type: 'string', format: 'date-time' }
             }
         }
     })
-    @ApiForbiddenResponse({ description: 'Acesso negado - só pode validar seus próprios certificados' })
     async validateCertificate(@Param('code') code: string, @Request() req) {
-        const result = await this.service.validateCertificate(code);
-        
-        if (result.valid !== false) {
-            const cert = await this.service.findByCode(code);
-            if (cert && cert.usuario.id !== req.user.id) {
-                throw new ForbiddenException('Você só pode validar seus próprios certificados');
-            }
-        }
-        
-        return result;
+        return this.service.validateCertificate(code, req.user.id);
     }
 
     @Patch('validate/:id/revoke')
@@ -98,14 +68,7 @@ export class CertificadoController {
             }
         }
     })
-    @ApiForbiddenResponse({ description: 'Acesso negado - só pode revogar seus próprios certificados' })
     async revokeCertificate(@Param('id') id: string, @Request() req) {
-        const cert = await this.service.findOne(+id);
-        
-        if (cert.usuario.id !== req.user.id) {
-            throw new ForbiddenException('Você só pode revogar seus próprios certificados');
-        }
-        
-        return this.service.revokeCertificate(+id);
+        return this.service.revokeCertificate(+id, req.user.id);
     }
 }

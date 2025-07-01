@@ -24,7 +24,10 @@ export class CertificadoService {
         private readonly inscricaoRepo: Repository<Inscricao>,
     ) {}
 
-    findByParticipante(usuarioId: number): Promise<any[]> {
+    findByParticipant(usuarioId: number, currentUserId: number): Promise<Certificado[]> {
+        if (usuarioId !== currentUserId) {
+            throw new BadRequestException('Você só pode acessar seus próprios certificados');
+        }
         return this.repo.find({ 
             where: { usuario: { id: usuarioId } },
             relations: ['usuario', 'evento', 'sessao'],
@@ -41,17 +44,37 @@ export class CertificadoService {
                 },
                 sessao: {
                     id: true,
-                    titulo: true,
-                    tipo: true
+                    tipo: true,
+                    titulo: true
                 }
             }
         });
     }
 
-    async findByPalestrante(usuarioId: number): Promise<Certificado[]> {
+    async findBySpeaker(usuarioId: number, currentUserId: number): Promise<Certificado[]> {
+        if (usuarioId !== currentUserId) {
+            throw new BadRequestException('Você só pode acessar seus próprios certificados');
+        }
         return this.repo.find({ 
             where: { usuario: { id: usuarioId } },
-            relations: ['usuario', 'evento', 'sessao', 'sessao.palestrante'] 
+            relations: ['usuario', 'evento', 'sessao', 'sessao.palestrante'],
+            select: {
+                id: true,
+                codigoValidacao: true,
+                usuario: {
+                    id: true,
+                    nome: true
+                },
+                evento: {
+                    id: true,
+                    nome: true
+                },
+                sessao: {
+                    id: true,
+                    tipo: true,
+                    titulo: true,
+                }
+            }
         }).then(certificados => 
             certificados.filter(cert => 
                 cert.sessao && cert.sessao.palestrante && cert.sessao.palestrante.id === usuarioId
@@ -61,7 +84,7 @@ export class CertificadoService {
 
     async findOne(id: number): Promise<Certificado> {
         const cert = await this.repo.findOne({ 
-            where: { id }, 
+            where: { id },
             relations: ['usuario', 'evento', 'sessao', 'sessao.palestrante'] 
         });
         if (!cert) throw new NotFoundException(`Certificado #${id} not found`);
@@ -207,31 +230,41 @@ export class CertificadoService {
         }
     }
 
-    async validateCertificate(codigo: string) {
-        const cert = await this.repo.findOne({
-            where: { codigoValidacao: codigo },
-            relations: ['usuario', 'evento', 'sessao']
-        });
+    async validateCertificate(codigo: string, userId: number) {
+        const cert = await this.findByCode(codigo);
 
         if (!cert) {
-            return { valid: false, message: 'Certificado não encontrado.' };
+            return { valid: false, message: 'Certificado não encontrado/inválido.' };
+        }
+
+        if (cert.usuario.id !== userId) {
+            throw new BadRequestException('Você só pode validar seus próprios certificados');
         }
 
         if (cert.status === CertificadoStatus.Revogado) {
             return { valid: false, message: 'Certificado revogado.' };
         }
 
+        if (cert.status === CertificadoStatus.Valido) {
+            return { valid: true, message: 'Certificado válido.' };
+        }
         return {
-            status: cert.status === CertificadoStatus.Valido,
-            nome: cert.nomeUsuario,
-            evento: cert.nomeEventoSessao,
-            data: cert.dataEmissao
+            codigo: cert.codigoValidacao,
+            status: cert.status,
+            dataEmissao: cert.dataEmissao
         };
     }
 
-    async revokeCertificate(id: number): Promise<{ message: string }> {
-        const cert = await this.repo.findOne({ where: { id } });
+    async revokeCertificate(id: number, userId: number): Promise<{ message: string }> {
+        const cert = await this.repo.findOne({ 
+            where: { id },
+            relations: ['usuario']
+        });
         if (!cert) throw new NotFoundException(`Certificado #${id} not found`);
+        
+        if (cert.usuario.id !== userId) {
+            throw new BadRequestException('Você só pode revogar seus próprios certificados');
+        }
         
         if (cert.status === CertificadoStatus.Revogado) {
             throw new BadRequestException('Certificado já foi revogado');
@@ -239,5 +272,20 @@ export class CertificadoService {
 
         await this.repo.update(id, { status: CertificadoStatus.Revogado });
         return { message: 'Certificado revogado com sucesso' };
+    }
+
+    async downloadPDF(id: number, userId: number, res: any): Promise<void> {
+        const cert = await this.findOne(id);
+        
+        if (cert.usuario.id !== userId) {
+            throw new BadRequestException('Você só pode baixar seus próprios certificados');
+        }
+        
+        const pdf = await this.generatePDF(id);
+        res.set({
+            'Content-Type': 'application/pdf',
+            'Content-Disposition': `attachment; filename="certificado-${id}.pdf"`
+        });
+        res.send(pdf);
     }
 }
