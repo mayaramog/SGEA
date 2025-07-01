@@ -24,17 +24,57 @@ export class CertificadoService {
         private readonly inscricaoRepo: Repository<Inscricao>,
     ) {}
 
-    findByParticipante(usuarioId: number): Promise<Certificado[]> {
+    findByParticipant(usuarioId: number, currentUserId: number): Promise<Certificado[]> {
+        if (usuarioId !== currentUserId) {
+            throw new BadRequestException('Você só pode acessar seus próprios certificados');
+        }
         return this.repo.find({ 
             where: { usuario: { id: usuarioId } },
-            relations: ['usuario', 'evento', 'sessao'] 
+            relations: ['usuario', 'evento', 'sessao'],
+            select: {
+                id: true,
+                codigoValidacao: true,
+                usuario: {
+                    id: true,
+                    nome: true
+                },
+                evento: {
+                    id: true,
+                    nome: true
+                },
+                sessao: {
+                    id: true,
+                    tipo: true,
+                    titulo: true
+                }
+            }
         });
     }
 
-    async findByPalestrante(usuarioId: number): Promise<Certificado[]> {
+    async findBySpeaker(usuarioId: number, currentUserId: number): Promise<Certificado[]> {
+        if (usuarioId !== currentUserId) {
+            throw new BadRequestException('Você só pode acessar seus próprios certificados');
+        }
         return this.repo.find({ 
             where: { usuario: { id: usuarioId } },
-            relations: ['usuario', 'evento', 'sessao', 'sessao.palestrante'] 
+            relations: ['usuario', 'evento', 'sessao', 'sessao.palestrante'],
+            select: {
+                id: true,
+                codigoValidacao: true,
+                usuario: {
+                    id: true,
+                    nome: true
+                },
+                evento: {
+                    id: true,
+                    nome: true
+                },
+                sessao: {
+                    id: true,
+                    tipo: true,
+                    titulo: true,
+                }
+            }
         }).then(certificados => 
             certificados.filter(cert => 
                 cert.sessao && cert.sessao.palestrante && cert.sessao.palestrante.id === usuarioId
@@ -43,9 +83,19 @@ export class CertificadoService {
     }
 
     async findOne(id: number): Promise<Certificado> {
-        const cert = await this.repo.findOne({ where: { id }, relations: ['usuario', 'evento', 'sessao'] });
+        const cert = await this.repo.findOne({ 
+            where: { id },
+            relations: ['usuario', 'evento', 'sessao', 'sessao.palestrante'] 
+        });
         if (!cert) throw new NotFoundException(`Certificado #${id} not found`);
         return cert;
+    }
+
+    async findByCode(codigo: string): Promise<Certificado | null> {
+        return this.repo.findOne({
+            where: { codigoValidacao: codigo },
+            relations: ['usuario', 'evento', 'sessao']
+        });
     }
 
     async issueEventCertificates(eventoId: number): Promise<void> {
@@ -119,85 +169,102 @@ export class CertificadoService {
     }
 
     async generatePDF(id: number): Promise<Buffer> {
-        const cert = await this.findOne(id);
-        
-        // Verificar se é palestrante (tem sessão e usuário é palestrante da sessão)
-        const isPalestrante = cert.sessao && cert.sessao.palestrante && cert.sessao.palestrante.id === cert.usuario.id;
-        
-        const templateDir = path.join(process.cwd(), 'templates'); // caminho absoluto
+        try {
+            const cert = await this.findOne(id);
+            
+            // Verificar se é palestrante (tem sessão e usuário é palestrante da sessão)
+            const isPalestrante = cert.sessao && cert.sessao.palestrante && cert.sessao.palestrante.id === cert.usuario.id;
+            
+            const templateDir = path.join(process.cwd(), 'templates');
 
-        let templatePath: string;
+            let templatePath: string;
 
-        if (isPalestrante) {
-        templatePath = path.join(templateDir, 'certificado-palestrante.html');
-        } else if (cert.sessao) {
-        templatePath = path.join(templateDir, 'certificado-participante.html');
-        } else {
-        templatePath = path.join(templateDir, 'certificado-participante-evento.html');
+            if (isPalestrante) {
+                templatePath = path.join(templateDir, 'certificado-palestrante.html');
+            } else if (cert.sessao) {
+                templatePath = path.join(templateDir, 'certificado-participante.html');
+            } else {
+                templatePath = path.join(templateDir, 'certificado-participante-evento.html');
+            }
+
+            // Verificar se o arquivo existe
+            if (!fs.existsSync(templatePath)) {
+                throw new NotFoundException(`Template não encontrado: ${templatePath}`);
+            }
+
+            let html = fs.readFileSync(templatePath, 'utf8');
+            
+            if (isPalestrante) {
+                html = html.replace('{{nomeUsuario}}', cert.nomeUsuario)
+                           .replace('{{nomePalestra}}', cert.sessao?.titulo || '')
+                           .replace('{{nomeEvento}}', cert.evento.nome)
+                           .replace('{{dataInicioEvento}}', cert.evento.data.toLocaleDateString('pt-BR'))
+                           .replace('{{dataFinalEvento}}', cert.dataEmissao.toLocaleDateString('pt-BR'))
+                           .replace('{{codigoValidacao}}', cert.codigoValidacao);
+            } else if (cert.sessao) {
+                html = html.replace('{{nomeUsuario}}', cert.nomeUsuario)
+                           .replace('{{tipoSessao}}', 'Sessão')
+                           .replace('{{nomeSessao}}', cert.sessao.titulo)
+                           .replace('{{nomeEvento}}', cert.evento.nome)
+                           .replace('{{dataInicioEvento}}', cert.evento.data.toLocaleDateString('pt-BR'))
+                           .replace('{{dataFinalEvento}}', cert.dataEmissao.toLocaleDateString('pt-BR'))
+                           .replace('{{codigoValidacao}}', cert.codigoValidacao);
+            } else {
+                html = html.replace('{{nomeUsuario}}', cert.nomeUsuario)
+                           .replace('{{nomeEvento}}', cert.evento.nome)
+                           .replace('{{dataInicioEvento}}', cert.evento.data.toLocaleDateString('pt-BR'))
+                           .replace('{{dataFinalEvento}}', cert.dataEmissao.toLocaleDateString('pt-BR'))
+                           .replace('{{codigoValidacao}}', cert.codigoValidacao);
+            }
+
+            const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+            const page = await browser.newPage();
+            await page.setContent(html);
+            const pdf = await page.pdf({ format: 'A4' });
+            await browser.close();
+
+            return Buffer.from(pdf);
+        } catch (error) {
+            console.error('Erro ao gerar PDF:', error);
+            throw new BadRequestException(`Erro ao gerar PDF: ${error.message}`);
         }
-
-        let html = fs.readFileSync(templatePath, 'utf8');
-        
-        if (isPalestrante) {
-            // Template palestrante
-            html = html.replace('{{nomeUsuario}}', cert.nomeUsuario)
-                       .replace('{{nomePalestra}}', cert.sessao?.titulo || '')
-                       .replace('{{nomeEvento}}', cert.evento.nome)
-                       .replace('{{dataInicioEvento}}', cert.evento.data.toLocaleDateString('pt-BR'))
-                       .replace('{{dataFinalEvento}}', cert.dataEmissao.toLocaleDateString('pt-BR'))
-                       .replace('{{codigoValidacao}}', cert.codigoValidacao);
-        } else if (cert.sessao) {
-            // Template participante sessão
-            html = html.replace('{{nomeUsuario}}', cert.nomeUsuario)
-                       .replace('{{tipoSessao}}', 'Sessão')
-                       .replace('{{nomeSessao}}', cert.sessao.titulo)
-                       .replace('{{nomeEvento}}', cert.evento.nome)
-                       .replace('{{dataInicioEvento}}', cert.evento.data.toLocaleDateString('pt-BR'))
-                       .replace('{{dataFinalEvento}}', cert.dataEmissao.toLocaleDateString('pt-BR'))
-                       .replace('{{codigoValidacao}}', cert.codigoValidacao);
-        } else {
-            // Template participante evento
-            html = html.replace('{{nomeUsuario}}', cert.nomeUsuario)
-                       .replace('{{nomeEvento}}', cert.evento.nome)
-                       .replace('{{dataInicioEvento}}', cert.evento.data.toLocaleDateString('pt-BR'))
-                       .replace('{{dataFinalEvento}}', cert.dataEmissao.toLocaleDateString('pt-BR'))
-                       .replace('{{codigoValidacao}}', cert.codigoValidacao);
-        }
-
-        const browser = await puppeteer.launch();
-        const page = await browser.newPage();
-        await page.setContent(html);
-        const pdf = await page.pdf({ format: 'A4' });
-        await browser.close();
-
-        return Buffer.from(pdf);
     }
 
-    async validateCertificate(codigo: string) {
-        const cert = await this.repo.findOne({
-            where: { codigoValidacao: codigo },
-            relations: ['usuario', 'evento', 'sessao']
-        });
+    async validateCertificate(codigo: string, userId: number) {
+        const cert = await this.findByCode(codigo);
 
         if (!cert) {
-            return { valid: false, message: 'Certificado não encontrado.' };
+            return { valid: false, message: 'Certificado não encontrado/inválido.' };
+        }
+
+        if (cert.usuario.id !== userId) {
+            throw new BadRequestException('Você só pode validar seus próprios certificados');
         }
 
         if (cert.status === CertificadoStatus.Revogado) {
             return { valid: false, message: 'Certificado revogado.' };
         }
 
+        if (cert.status === CertificadoStatus.Valido) {
+            return { valid: true, message: 'Certificado válido.' };
+        }
         return {
-            status: cert.status === CertificadoStatus.Valido,
-            nome: cert.nomeUsuario,
-            evento: cert.nomeEventoSessao,
-            data: cert.dataEmissao
+            codigo: cert.codigoValidacao,
+            status: cert.status,
+            dataEmissao: cert.dataEmissao
         };
     }
 
-    async revokeCertificate(id: number): Promise<{ message: string }> {
-        const cert = await this.repo.findOne({ where: { id } });
+    async revokeCertificate(id: number, userId: number): Promise<{ message: string }> {
+        const cert = await this.repo.findOne({ 
+            where: { id },
+            relations: ['usuario']
+        });
         if (!cert) throw new NotFoundException(`Certificado #${id} not found`);
+        
+        if (cert.usuario.id !== userId) {
+            throw new BadRequestException('Você só pode revogar seus próprios certificados');
+        }
         
         if (cert.status === CertificadoStatus.Revogado) {
             throw new BadRequestException('Certificado já foi revogado');
@@ -205,5 +272,20 @@ export class CertificadoService {
 
         await this.repo.update(id, { status: CertificadoStatus.Revogado });
         return { message: 'Certificado revogado com sucesso' };
+    }
+
+    async downloadPDF(id: number, userId: number, res: any): Promise<void> {
+        const cert = await this.findOne(id);
+        
+        if (cert.usuario.id !== userId) {
+            throw new BadRequestException('Você só pode baixar seus próprios certificados');
+        }
+        
+        const pdf = await this.generatePDF(id);
+        res.set({
+            'Content-Type': 'application/pdf',
+            'Content-Disposition': `attachment; filename="certificado-${id}.pdf"`
+        });
+        res.send(pdf);
     }
 }

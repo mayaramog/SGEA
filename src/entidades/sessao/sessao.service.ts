@@ -108,6 +108,10 @@ export class SessaoService {
       throw new BadRequestException(`O usuário não é um palestrante`);
     }
 
+    if (evento.status === 'Finalizado') {
+      throw new BadRequestException(`Não é possível criar sessões em eventos finalizados`);
+    }
+
     const sessao = this.sessaoRepo.create({ ...rest, tipo, evento, palestrante: palestrante});
     const saved = await this.sessaoRepo.save(sessao);
 
@@ -131,6 +135,11 @@ export class SessaoService {
       if (!ev) throw new NotFoundException(`Evento #${data.eventoId} não encontrado`);
       sessao.evento = ev;
     }
+
+    if (sessao.evento.status === 'Finalizado') {
+      throw new BadRequestException(`Não é possível atualizar sessões em eventos finalizados`);
+    }
+
     if (data.speakerId) {
       const user = await this.usuarioRepo.findOne({ where: { id: data.speakerId } });
       if (!user) throw new NotFoundException(`Usuario #${data.speakerId} não encontrado`);
@@ -141,6 +150,13 @@ export class SessaoService {
   }
 
   async remove(id: number): Promise<void> {
+
+    const sessao = await this.findOne(id);
+
+    if (sessao.evento.status === 'Finalizado') {
+      throw new BadRequestException(`Não é possível remover sessões em eventos finalizados`);
+    }
+
     await this.findOne(id);
     await this.sessaoRepo.delete(id);
   }
