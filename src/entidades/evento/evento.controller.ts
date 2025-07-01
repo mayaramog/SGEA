@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put, Query, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, Delete, ParseIntPipe, Put, Query, UseGuards, Request, Res } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/jwt/jwt-auth.guard';
 import { RolesGuard } from '../../auth/roles/roles.guard';
@@ -13,6 +13,7 @@ import { SessaoService } from '../sessao/sessao.service';
 import { InscricaoService } from '../inscricao/inscricao.service';
 import { Sessao } from '../sessao/sessao.entity';
 import { Usuario } from '../usuario/usuario.entity';
+import { Response } from 'express';
 
 @ApiBearerAuth('access-token')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -261,25 +262,30 @@ export class EventoController {
     return this.inscrService.findParticipantsByEventPaginated(id, { page, limit, sort });
   }
 
-  /*
-  @Get('/admin/events/:id/report')
+  @Get(':id/report')
   @UseGuards(RolesGuard)
   @Roles(Role.Organizador)
   @ApiOperation({ summary: 'Gerar relatório de evento por ID' })
   @ApiOkResponse({
     schema: {
       example: {
-        id: 1,
-        nome: "Evento de Tecnologia",
-        status: "finalizado",
-        message: "Evento finalizado com sucesso"
+        message: "Relatório gerado com sucesso"
       }
     }
   })
-  generateEventReport(@Param('id', ParseIntPipe) id: number) {
-    this.generateEventReport(@Param('id') id: string, @Request() req): Promise<void> {
-      return this.eventoService.generateEventReport(+id, req.user.id);
-    }
+  generateEventReport(@Param('id', ParseIntPipe) id: number, @Request() req) {
+    return this.eventoService.generateEventReport(id, req.user.id);
   }
-  */
+
+  @Get(':id/report/pdf')
+  @UseGuards(RolesGuard)
+  @Roles(Role.Organizador)
+  @ApiOperation({ summary: 'Visualizar relatório de evento em PDF' })
+  async viewEventReportPDF(@Param('id', ParseIntPipe) id: number, @Request() req, @Res() res: Response) {
+    const pdf = await this.eventoService.generateEventReportPDF(id, req.user.id);
+    res.set({
+      'Content-Type': 'application/pdf'
+    });
+    res.send(pdf);
+  }
 }

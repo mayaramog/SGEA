@@ -172,7 +172,7 @@ export class CertificadoService {
         try {
             const cert = await this.findOne(id);
             
-            // Verificar se é palestrante (tem sessão e usuário é palestrante da sessão)
+            // Verifica palestrante
             const isPalestrante = cert.sessao && cert.sessao.palestrante && cert.sessao.palestrante.id === cert.usuario.id;
             
             const templateDir = path.join(process.cwd(), 'templates');
@@ -187,7 +187,6 @@ export class CertificadoService {
                 templatePath = path.join(templateDir, 'certificado-participante-evento.html');
             }
 
-            // Verificar se o arquivo existe
             if (!fs.existsSync(templatePath)) {
                 throw new NotFoundException(`Template não encontrado: ${templatePath}`);
             }
