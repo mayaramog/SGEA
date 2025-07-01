@@ -56,8 +56,8 @@ export class InscricaoController {
         },
     },
     })
-    create(@Body() dto: CreateInscricaoDto): Promise<Inscricao> {
-        return this.inscrService.create(dto);
+    create(@Body() dto: CreateInscricaoDto, @Request() req): Promise<Inscricao> {
+        return this.inscrService.create(dto, req.user);
     }
 
     @Post(':id/workshops')
@@ -85,8 +85,9 @@ export class InscricaoController {
     selectSession(
         @Param('id', ParseIntPipe) id: number,
         @Body('sessaoId') sessaoId: number,
+        @Request() req,
     ): Promise<Inscricao> {
-        return this.inscrService.selectSession(id, sessaoId);
+        return this.inscrService.selectSession(id, sessaoId, req.user);
     }
 
     @Delete(':id')

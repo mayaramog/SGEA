@@ -21,22 +21,6 @@ export class INITBD1745259032023 implements MigrationInterface {
         )`);
         await queryRunner.query(`CREATE INDEX "IDX_bf07d24ef1761f33dc31c10034" ON "sessao" ("type")`);
 
-        await queryRunner.query(`CREATE TABLE "certificado" (
-            "id" SERIAL NOT NULL,
-            "codigoValidacao" uuid NOT NULL DEFAULT uuid_generate_v4(),
-            "nomeUsuario" character varying NOT NULL,
-            "nomeEventoSessao" character varying NOT NULL,
-            "dataEmissao" TIMESTAMP NOT NULL,
-            "status" "certificado_status_enum" NOT NULL DEFAULT 'PENDENTE',
-            "usuarioId" integer,
-            "eventoId" integer,
-            "sessaoId" integer,
-            "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
-            "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
-            CONSTRAINT "UQ_3c8c5b847dc11f0af37cf0b3466" UNIQUE ("codigoValidacao"),
-            CONSTRAINT "PK_aec6eed25d55c559a0f36fdad4b" PRIMARY KEY ("id")
-        )`);
-
         await queryRunner.query(`CREATE TABLE "evento" (
             "id" SERIAL NOT NULL,
             "nome" character varying NOT NULL,
@@ -82,6 +66,23 @@ export class INITBD1745259032023 implements MigrationInterface {
             "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
             CONSTRAINT "PK_c28e1e6a95a31f051e60b499382" PRIMARY KEY ("id")
         )`);
+
+        await queryRunner.query(`CREATE TABLE "certificado" (
+            "id" SERIAL NOT NULL,
+            "codigoValidacao" uuid NOT NULL DEFAULT uuid_generate_v4(),
+            "nomeUsuario" character varying NOT NULL,
+            "nomeEventoSessao" character varying NOT NULL,
+            "dataEmissao" TIMESTAMP NOT NULL,
+            "status" "certificado_status_enum" NOT NULL DEFAULT 'PENDENTE',
+            "usuarioId" integer,
+            "eventoId" integer,
+            "sessaoId" integer,
+            "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
+            "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
+            CONSTRAINT "UQ_3c8c5b847dc11f0af37cf0b3466" UNIQUE ("codigoValidacao"),
+            CONSTRAINT "PK_aec6eed25d55c559a0f36fdad4b" PRIMARY KEY ("id")
+        )`);
+
 
         await queryRunner.query(`CREATE TABLE "usuario" (
             "id" SERIAL NOT NULL,

@@ -124,18 +124,18 @@ export class CertificadoService {
         // Verificar se é palestrante (tem sessão e usuário é palestrante da sessão)
         const isPalestrante = cert.sessao && cert.sessao.palestrante && cert.sessao.palestrante.id === cert.usuario.id;
         
+        const templateDir = path.join(process.cwd(), 'templates'); // caminho absoluto
+
         let templatePath: string;
+
         if (isPalestrante) {
-            // Certificado de palestrante
-            templatePath = path.join(__dirname, 'template', 'certificado-palestrante.html');
+        templatePath = path.join(templateDir, 'certificado-palestrante.html');
         } else if (cert.sessao) {
-            // Certificado de participante em sessão específica
-            templatePath = path.join(__dirname, 'template', 'certificado-participante.html');
+        templatePath = path.join(templateDir, 'certificado-participante.html');
         } else {
-            // Certificado geral do evento
-            templatePath = path.join(__dirname, 'template', 'certificado-participante-evento.html');
+        templatePath = path.join(templateDir, 'certificado-participante-evento.html');
         }
-        
+
         let html = fs.readFileSync(templatePath, 'utf8');
         
         if (isPalestrante) {
