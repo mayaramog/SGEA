@@ -260,4 +260,26 @@ export class EventoController {
   ) {
     return this.inscrService.findParticipantsByEventPaginated(id, { page, limit, sort });
   }
+
+  /*
+  @Get('/admin/events/:id/report')
+  @UseGuards(RolesGuard)
+  @Roles(Role.Organizador)
+  @ApiOperation({ summary: 'Gerar relatório de evento por ID' })
+  @ApiOkResponse({
+    schema: {
+      example: {
+        id: 1,
+        nome: "Evento de Tecnologia",
+        status: "finalizado",
+        message: "Evento finalizado com sucesso"
+      }
+    }
+  })
+  generateEventReport(@Param('id', ParseIntPipe) id: number) {
+    this.generateEventReport(@Param('id') id: string, @Request() req): Promise<void> {
+      return this.eventoService.generateEventReport(+id, req.user.id);
+    }
+  }
+  */
 }

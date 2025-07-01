@@ -27,8 +27,10 @@ export class INITBD1745259032023 implements MigrationInterface {
             "nomeUsuario" character varying NOT NULL,
             "nomeEventoSessao" character varying NOT NULL,
             "dataEmissao" TIMESTAMP NOT NULL,
+            "status" "certificado_status_enum" NOT NULL DEFAULT 'PENDENTE',
             "usuarioId" integer,
             "eventoId" integer,
+            "sessaoId" integer,
             "dateCreated" TIMESTAMP NOT NULL DEFAULT NOW(),
             "lastUpdated" TIMESTAMP NOT NULL DEFAULT NOW(),
             CONSTRAINT "UQ_3c8c5b847dc11f0af37cf0b3466" UNIQUE ("codigoValidacao"),
@@ -54,6 +56,16 @@ export class INITBD1745259032023 implements MigrationInterface {
             BEGIN
                 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'inscricao_status_enum') THEN
                     CREATE TYPE "inscricao_status_enum" AS ENUM('PENDENTE', 'CONFIRMADA', 'CANCELADA');
+                END IF;
+            END
+            $$;
+        `);
+        
+        await queryRunner.query(`
+            DO $$
+            BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'certificado_status_enum') THEN
+                    CREATE TYPE "certificado_status_enum" AS ENUM('PENDENTE', 'VÁLIDO', 'REVOGADO');
                 END IF;
             END
             $$;
@@ -98,7 +110,9 @@ export class INITBD1745259032023 implements MigrationInterface {
         ADD CONSTRAINT "FK_certificado_usuario"
             FOREIGN KEY ("usuarioId") REFERENCES "usuario"("id") ON DELETE CASCADE,
         ADD CONSTRAINT "FK_certificado_evento"
-            FOREIGN KEY ("eventoId") REFERENCES "evento"("id") ON DELETE CASCADE
+            FOREIGN KEY ("eventoId") REFERENCES "evento"("id") ON DELETE CASCADE,
+        ADD CONSTRAINT "FK_certificado_sessao"
+            FOREIGN KEY ("sessaoId") REFERENCES "sessao"("id") ON DELETE SET NULL
         `);
 
         await queryRunner.query(`
@@ -122,6 +136,7 @@ export class INITBD1745259032023 implements MigrationInterface {
 
     await queryRunner.query(`ALTER TABLE "evento" DROP CONSTRAINT "FK_evento_organizador"`);
 
+    await queryRunner.query(`ALTER TABLE "certificado" DROP CONSTRAINT "FK_certificado_sessao"`);
     await queryRunner.query(`ALTER TABLE "certificado" DROP CONSTRAINT "FK_certificado_evento"`);
     await queryRunner.query(`ALTER TABLE "certificado" DROP CONSTRAINT "FK_certificado_usuario"`);
 
@@ -141,6 +156,16 @@ export class INITBD1745259032023 implements MigrationInterface {
         BEGIN
         IF EXISTS (SELECT 1 FROM pg_type WHERE typname = 'inscricao_status_enum') THEN
             DROP TYPE "inscricao_status_enum";
+        END IF;
+        END
+        $$;
+    `);
+    
+    await queryRunner.query(`
+        DO $$
+        BEGIN
+        IF EXISTS (SELECT 1 FROM pg_type WHERE typname = 'certificado_status_enum') THEN
+            DROP TYPE "certificado_status_enum";
         END IF;
         END
         $$;

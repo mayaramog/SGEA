@@ -5,12 +5,14 @@ import { Evento } from './evento.entity';
 import { CreateEventoDto } from './dto/create-evento.dto';
 import { UpdateEventoDto } from './dto/update-evento.dto';
 import { EventoStatus } from './evento.status.enum';
+import { CertificadoService } from '../certificado/certificado.service';
 
 @Injectable()
 export class EventoService {
   constructor(
     @InjectRepository(Evento)
     private readonly eventoRepo: Repository<Evento>,
+    private readonly certificadoService: CertificadoService,
   ) {}
 
   async create(dto: CreateEventoDto, organizadorId: number): Promise<Evento> {
@@ -127,11 +129,40 @@ export class EventoService {
 
     await this.eventoRepo.update(id, { status: EventoStatus.Finalizado });
     
+    // Emitir certificados automaticamente ao finalizar um evento
+    await this.certificadoService.issueEventCertificates(id);
+    
     return {
       id: evento.id,
       nome: evento.nome,
       status: 'finalizado',
-      message: 'Evento finalizado com sucesso'
+      message: 'Evento finalizado com sucesso. Certificados emitidos automaticamente.'
     };
   }
+
+  /*
+  async generateEventReport(id: number, organizadorId: number) {
+    const evento = await this.eventoRepo.findOne({ 
+      where: { id },
+      relations: ['organizador']
+    });
+
+    if (!evento) {
+      throw new NotFoundException(`Evento ${id} not found`);
+    }
+    
+    if (evento.organizador.id !== organizadorId) {
+      throw new BadRequestException('Você só pode visualizar o relatório do evento que você é organizador');
+    }
+
+    return {
+      id: evento.id,
+      nome: evento.nome,
+      status: evento.status,
+      inscricoes: evento.inscricoes.length,
+      sessoes: evento.sessoes.length,
+      certificados: evento.certificados.length
+    };
+  }
+    */
 }

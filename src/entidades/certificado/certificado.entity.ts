@@ -1,8 +1,10 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { Usuario } from '../usuario/usuario.entity';
 import { Evento } from '../evento/evento.entity';
+import { Sessao } from '../sessao/sessao.entity';
 import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
 import { BaseEntity } from '../entidade-base/base.entity';
+import { CertificadoStatus } from './certificado.status.enum';
 
 @Entity()
 export class Certificado extends BaseEntity{
@@ -22,6 +24,10 @@ export class Certificado extends BaseEntity{
     @Column({ type: 'timestamp' })
     dataEmissao: Date;
 
+    @ApiProperty({ description: 'Status do Certificado', enum: CertificadoStatus })
+    @Column({ type: 'enum', enum: CertificadoStatus })
+    status: string;
+
     @ApiHideProperty()
     @ManyToOne(() => Usuario, u => u.certificados)
     usuario: Usuario;
@@ -29,4 +35,9 @@ export class Certificado extends BaseEntity{
     @ApiHideProperty()
     @ManyToOne(() => Evento, e => e.certificados)
     evento: Evento;
+
+    @ApiHideProperty()
+    @ManyToOne(() => Sessao, { nullable: true })
+    @JoinColumn({ name: 'sessaoId' })
+    sessao?: Sessao;
 }
