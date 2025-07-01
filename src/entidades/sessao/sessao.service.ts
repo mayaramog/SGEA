@@ -98,11 +98,17 @@ export class SessaoService {
   }
 
 
-  async create(data: Partial<Sessao> & { eventoId: number; speakerId?: number }): Promise<Sessao> {
-    const { eventoId, tipo, speakerId, ...rest } = data;
+  async create(data: Partial<Sessao> & { eventoId: number; palestranteId?: number }): Promise<Sessao> {
+    const { eventoId, tipo, palestranteId, ...rest } = data;
     const evento = await this.eventoRepo.findOne({ where: { id: eventoId } });
     if (!evento) throw new NotFoundException(`Evento #${eventoId} não encontrado`);
-    const sessao = this.sessaoRepo.create({ ...rest, tipo, evento });
+
+    const palestrante = await this.usuarioRepo.findOne({ where: { id: palestranteId } });
+    if (!palestrante?.curriculoLattes) {
+      throw new BadRequestException(`O usuário não é um palestrante`);
+    }
+
+    const sessao = this.sessaoRepo.create({ ...rest, tipo, evento, palestrante: palestrante});
     const saved = await this.sessaoRepo.save(sessao);
 
     if (saved.inscricaoAutomatica) {
@@ -128,7 +134,7 @@ export class SessaoService {
     if (data.speakerId) {
       const user = await this.usuarioRepo.findOne({ where: { id: data.speakerId } });
       if (!user) throw new NotFoundException(`Usuario #${data.speakerId} não encontrado`);
-      sessao.speakers = [user];
+      sessao.palestrante = user;
     }
     Object.assign(sessao, data);
     return this.sessaoRepo.save(sessao);

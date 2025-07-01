@@ -42,10 +42,9 @@ export abstract class Sessao extends BaseEntity {
     @Column({ name: 'tipo' })
     tipo: SessaoTipo;
 
-    @ApiProperty({ description: 'Palestrantes da sessão' })
-    @ManyToMany(() => Usuario, u => u.sessionsAsSpeaker)
-    @JoinTable({ name: 'sessao_speakers' })
-    speakers: Usuario[];
+    @ApiProperty({ description: 'Palestrante da sessão', type: () => Usuario })
+    @ManyToOne(() => Usuario, u => u.sessoes)
+    palestrante: Usuario;
 
     @ApiHideProperty()
     @OneToMany(() => Inscricao, i => i.sessao)

@@ -51,8 +51,8 @@ export abstract class Usuario extends BaseEntity {
     eventos: Evento[];
 
     @ApiHideProperty()
-    @ManyToMany(() => Sessao, s => s.speakers)
-    sessionsAsSpeaker: Sessao[];
+    @OneToMany(() => Sessao, s => s.palestrante)
+    sessoes: Sessao[];
 
     @ApiProperty({ description: 'Senha de acesso', example: 'senha123' })
     @Column()

@@ -18,6 +18,7 @@ import { Inscricao } from './inscricao.entity';
 
 @ApiBearerAuth('access-token')
 @UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.Participante)
 @ApiTags('enrollments')
 @Controller('enrollments')
 export class InscricaoController {

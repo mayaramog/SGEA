@@ -1,5 +1,5 @@
 import { Controller, Post, Body, Param, ParseIntPipe, UseGuards, Request } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../auth/jwt/jwt-auth.guard';
 import { RolesGuard } from '../../../auth/roles/roles.guard';
 import { Roles } from '../../../auth/roles/roles.decorator';
@@ -29,12 +29,26 @@ export class MinicursoController {
             duracao: { type: 'number', example: 60 },
             dataHora: { type: 'string', format: 'date-time', example: '2023-05-10T11:00:00Z' },
             capacidadeMaxima: { type: 'number', example: 30 },
+            palestranteId: { type: 'number' },
             inscricaoAutomatica: { type: 'boolean', example: true, default: true, nullable: false },
         },
-        required: ['titulo', 'dataHora', 'capacidadeMaxima', 'inscricaoAutomatica', 'duracao'],
+        required: ['titulo', 'dataHora', 'capacidadeMaxima', 'inscricaoAutomatica', 'duracao', 'palestranteId'],
         },
     })
     @ApiCreatedResponse({ type: Minicurso })
+    @ApiBadRequestResponse({
+        description: 'O usuário não é um palestrante',
+        schema: {
+            example: {
+            statusCode: 400,
+            timestamp: '2025-06-29T23:14:10.092Z',
+            path: '/events/1/sessions/workshop',
+            method: 'GET',
+            errorName: 'BadRequestException',
+            message: 'O usuário não é um palestrante'
+            },
+        },
+    })
     create(
         @Param('id', ParseIntPipe) id: number,
         @Request() req,
@@ -45,7 +59,6 @@ export class MinicursoController {
             ...dto,
             tipo: SessaoTipo.Minicurso,
             eventoId: id,
-            speakerId: req.user.id,
         });
     }
 }
