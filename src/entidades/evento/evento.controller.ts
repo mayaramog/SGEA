@@ -300,8 +300,11 @@ export class EventoController {
   @ApiOperation({ summary: 'Visualizar relatório de evento em PDF' })
   async viewEventReportPDF(@Param('id', ParseIntPipe) id: number, @Request() req, @Res() res: Response) {
     const pdf = await this.eventoService.generateEventReportPDF(id, req.user.id);
+    // Headers para forçar download e definir tamanho
     res.set({
-      'Content-Type': 'application/pdf'
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': 'attachment; filename="relatorio-evento.pdf"',
+      'Content-Length': pdf.length.toString()
     });
     res.send(pdf);
   }
